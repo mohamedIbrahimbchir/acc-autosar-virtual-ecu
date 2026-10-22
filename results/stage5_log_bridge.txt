@@ -1,0 +1,67 @@
+acc_bridge: 23-Oct-2026 01:13:07
+acc_bridge: ROS 2 node /acc_bridge up (domain 0)
+acc_bridge: started, dt = 0.020 s, T_END = 60 s, USE_ROS = 1
+acc_bridge: WARNING no /acc/command for > 0.5 s at t=0.02, using a_cmd = 0
+t=  1.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  2.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  3.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  4.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  5.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  6.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  7.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  8.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t=  9.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 10.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 11.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 12.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 13.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 14.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 15.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 16.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 17.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 18.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 19.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 20.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  45.40 m  a_cmd= 0.00  status=-1
+t= 21.0 s  v_lead= 20.60  v_ego= 20.00 m/s  d=  45.64 m  a_cmd= 0.00  status=-1
+t= 22.0 s  v_lead= 21.55  v_ego= 20.00 m/s  d=  46.72 m  a_cmd= 0.00  status=-1
+t= 23.0 s  v_lead= 22.54  v_ego= 20.00 m/s  d=  48.77 m  a_cmd= 0.00  status=-1
+t= 24.0 s  v_lead= 23.54  v_ego= 20.00 m/s  d=  51.82 m  a_cmd= 0.00  status=-1
+t= 25.0 s  v_lead= 24.54  v_ego= 20.00 m/s  d=  55.87 m  a_cmd= 0.00  status=-1
+t= 26.0 s  v_lead= 24.94  v_ego= 20.00 m/s  d=  60.68 m  a_cmd= 0.00  status=-1
+t= 27.0 s  v_lead= 24.99  v_ego= 20.00 m/s  d=  65.65 m  a_cmd= 0.00  status=-1
+t= 28.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  70.65 m  a_cmd= 0.00  status=-1
+t= 29.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  75.65 m  a_cmd= 0.00  status=-1
+t= 30.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  80.65 m  a_cmd= 0.00  status=-1
+t= 31.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  85.65 m  a_cmd= 0.00  status=-1
+t= 32.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  90.65 m  a_cmd= 0.00  status=-1
+t= 33.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d=  95.65 m  a_cmd= 0.00  status=-1
+t= 34.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 100.65 m  a_cmd= 0.00  status=-1
+t= 35.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 105.65 m  a_cmd= 0.00  status=-1
+t= 36.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 110.65 m  a_cmd= 0.00  status=-1
+t= 37.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 115.65 m  a_cmd= 0.00  status=-1
+t= 38.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 120.65 m  a_cmd= 0.00  status=-1
+t= 39.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 125.65 m  a_cmd= 0.00  status=-1
+t= 40.0 s  v_lead= 25.00  v_ego= 20.00 m/s  d= 130.65 m  a_cmd= 0.00  status=-1
+t= 41.0 s  v_lead= 23.80  v_ego= 20.00 m/s  d= 135.17 m  a_cmd= 0.00  status=-1
+t= 42.0 s  v_lead= 21.90  v_ego= 20.00 m/s  d= 138.02 m  a_cmd= 0.00  status=-1
+t= 43.0 s  v_lead= 19.92  v_ego= 20.00 m/s  d= 138.91 m  a_cmd= 0.00  status=-1
+t= 44.0 s  v_lead= 17.92  v_ego= 20.00 m/s  d= 137.81 m  a_cmd= 0.00  status=-1
+t= 45.0 s  v_lead= 15.92  v_ego= 20.00 m/s  d= 134.71 m  a_cmd= 0.00  status=-1
+t= 46.0 s  v_lead= 15.12  v_ego= 20.00 m/s  d= 130.09 m  a_cmd= 0.00  status=-1
+t= 47.0 s  v_lead= 15.02  v_ego= 20.00 m/s  d= 125.14 m  a_cmd= 0.00  status=-1
+t= 48.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d= 120.15 m  a_cmd= 0.00  status=-1
+t= 49.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d= 115.15 m  a_cmd= 0.00  status=-1
+t= 50.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d= 110.15 m  a_cmd= 0.00  status=-1
+t= 51.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d= 105.15 m  a_cmd= 0.00  status=-1
+t= 52.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d= 100.15 m  a_cmd= 0.00  status=-1
+t= 53.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  95.15 m  a_cmd= 0.00  status=-1
+t= 54.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  90.15 m  a_cmd= 0.00  status=-1
+t= 55.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  85.15 m  a_cmd= 0.00  status=-1
+t= 56.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  80.15 m  a_cmd= 0.00  status=-1
+t= 57.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  75.15 m  a_cmd= 0.00  status=-1
+t= 58.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  70.15 m  a_cmd= 0.00  status=-1
+t= 59.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  65.15 m  a_cmd= 0.00  status=-1
+t= 60.0 s  v_lead= 15.00  v_ego= 20.00 m/s  d=  60.15 m  a_cmd= 0.00  status=-1
+acc_bridge: log written to C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\stage5_log.csv
+acc_bridge: ROS 2 node /acc_bridge shut down
+plot_acc_log: saved C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\stage5_log.png

@@ -1,0 +1,79 @@
+acc_bridge: 23-Oct-2026 00:39:16
+acc_bridge: scenario "Lead accelerates 20 -> 30 m/s, v_set 25" from C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\scenarios\current.json
+acc_bridge: ROS 2 node /acc_bridge up (domain 0)
+acc_bridge: waiting for the ECU (/acc/status >= 0, max 180 s) ...
+acc_bridge: ECU ready after 0.2 s (status 1), starting scenario
+acc_bridge: started, dt = 0.020 s, T_END = 70 s, USE_ROS = 1
+t=  1.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t=  2.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  3.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  4.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  5.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  6.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  7.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  8.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t=  9.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 10.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 11.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 12.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 13.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 14.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 15.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 16.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 17.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 18.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 19.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 20.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd=-0.00  status=1
+t= 21.0 s  v_lead= 21.00  v_ego= 20.13 m/s  d=  41.48 m  a_cmd= 0.57  status=1
+t= 22.0 s  v_lead= 22.00  v_ego= 20.67 m/s  d=  42.62 m  a_cmd= 0.87  status=1
+t= 23.0 s  v_lead= 23.00  v_ego= 21.51 m/s  d=  44.04 m  a_cmd= 0.96  status=1
+t= 24.0 s  v_lead= 24.00  v_ego= 22.45 m/s  d=  45.56 m  a_cmd= 0.96  status=1
+t= 25.0 s  v_lead= 25.00  v_ego= 23.36 m/s  d=  47.15 m  a_cmd= 0.68  status=0
+t= 26.0 s  v_lead= 26.00  v_ego= 24.02 m/s  d=  48.93 m  a_cmd= 0.40  status=0
+t= 27.0 s  v_lead= 27.00  v_ego= 24.43 m/s  d=  51.20 m  a_cmd= 0.23  status=0
+t= 28.0 s  v_lead= 28.00  v_ego= 24.67 m/s  d=  54.14 m  a_cmd= 0.14  status=0
+t= 29.0 s  v_lead= 29.00  v_ego= 24.81 m/s  d=  57.90 m  a_cmd= 0.08  status=0
+t= 30.0 s  v_lead= 30.00  v_ego= 24.89 m/s  d=  62.56 m  a_cmd= 0.04  status=0
+t= 31.0 s  v_lead= 30.00  v_ego= 24.94 m/s  d=  67.64 m  a_cmd= 0.03  status=0
+t= 32.0 s  v_lead= 30.00  v_ego= 24.96 m/s  d=  72.69 m  a_cmd= 0.01  status=0
+t= 33.0 s  v_lead= 30.00  v_ego= 24.98 m/s  d=  77.71 m  a_cmd= 0.01  status=0
+t= 34.0 s  v_lead= 30.00  v_ego= 24.99 m/s  d=  82.73 m  a_cmd= 0.00  status=0
+t= 35.0 s  v_lead= 30.00  v_ego= 24.99 m/s  d=  87.74 m  a_cmd= 0.00  status=0
+t= 36.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d=  92.74 m  a_cmd= 0.00  status=0
+t= 37.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d=  97.75 m  a_cmd= 0.00  status=0
+t= 38.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 102.75 m  a_cmd= 0.00  status=0
+t= 39.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 107.75 m  a_cmd= 0.00  status=0
+t= 40.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 112.75 m  a_cmd= 0.00  status=0
+t= 41.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 117.75 m  a_cmd= 0.00  status=0
+t= 42.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 122.75 m  a_cmd= 0.00  status=0
+t= 43.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 127.75 m  a_cmd= 0.00  status=0
+t= 44.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 132.75 m  a_cmd= 0.00  status=0
+t= 45.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 137.75 m  a_cmd= 0.00  status=0
+t= 46.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 142.75 m  a_cmd= 0.00  status=0
+t= 47.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 147.75 m  a_cmd= 0.00  status=0
+t= 48.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 152.75 m  a_cmd= 0.00  status=0
+t= 49.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 157.75 m  a_cmd= 0.00  status=0
+t= 50.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 162.75 m  a_cmd= 0.00  status=0
+t= 51.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 167.75 m  a_cmd= 0.00  status=0
+t= 52.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 172.75 m  a_cmd= 0.00  status=0
+t= 53.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 177.75 m  a_cmd= 0.00  status=0
+t= 54.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 182.75 m  a_cmd= 0.00  status=0
+t= 55.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 187.75 m  a_cmd= 0.00  status=0
+t= 56.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 192.75 m  a_cmd= 0.00  status=0
+t= 57.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 197.75 m  a_cmd= 0.00  status=0
+t= 58.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 202.75 m  a_cmd= 0.00  status=0
+t= 59.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 207.75 m  a_cmd= 0.00  status=0
+t= 60.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 212.75 m  a_cmd= 0.00  status=0
+t= 61.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 217.75 m  a_cmd= 0.00  status=0
+t= 62.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 222.75 m  a_cmd= 0.00  status=0
+t= 63.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 227.75 m  a_cmd= 0.00  status=0
+t= 64.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 232.75 m  a_cmd= 0.00  status=0
+t= 65.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 237.75 m  a_cmd= 0.00  status=0
+t= 66.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 242.75 m  a_cmd= 0.00  status=0
+t= 67.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 247.75 m  a_cmd= 0.00  status=0
+t= 68.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 252.75 m  a_cmd= 0.00  status=0
+t= 69.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 257.75 m  a_cmd= 0.00  status=0
+t= 70.0 s  v_lead= 30.00  v_ego= 25.00 m/s  d= 262.75 m  a_cmd= 0.00  status=0
+acc_bridge: log written to C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\stage6_S3.csv
+acc_bridge: ROS 2 node /acc_bridge shut down
+plot_acc_log: saved C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\stage6_S3.png

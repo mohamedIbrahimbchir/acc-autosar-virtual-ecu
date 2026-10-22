@@ -1,0 +1,14 @@
+# Simulink / MATLAB build artefacts
+slprj/
+*.slxc
+*.asv
+codegen/
+
+# ROS Toolbox message <-> bus converters, regenerated on every compile
++bus_conv_fcns/
+
+# Webots console redirect (always empty: the controller logs to *_bridge.txt)
+results/*_webots.txt
+
+# Transient scenario file written by tests/stage6_run_all.m during a run
+scenarios/current.json

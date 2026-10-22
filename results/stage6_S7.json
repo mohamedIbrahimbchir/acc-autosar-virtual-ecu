@@ -1,0 +1,37 @@
+{
+  "name": "Cut-in: lead 20 m/s appears 15 m ahead of ego at 25 m/s",
+  "log_name": "stage6_S7",
+  "duration": 40,
+  "gap0": 15,
+  "v_ego0": 25,
+  "lead_profile": [
+    [
+      0,
+      20
+    ],
+    [
+      1,
+      20
+    ]
+  ],
+  "v_set_profile": [
+    [
+      0,
+      25
+    ],
+    [
+      1,
+      25
+    ]
+  ],
+  "t_gap_profile": [
+    [
+      0,
+      1.8
+    ],
+    [
+      1,
+      1.8
+    ]
+  ]
+}

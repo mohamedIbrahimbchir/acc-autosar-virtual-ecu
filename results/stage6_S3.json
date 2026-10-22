@@ -1,0 +1,45 @@
+{
+  "name": "Lead accelerates 20 -> 30 m/s, v_set 25",
+  "log_name": "stage6_S3",
+  "duration": 70,
+  "gap0": 41,
+  "v_ego0": 20,
+  "lead_profile": [
+    [
+      0,
+      20
+    ],
+    [
+      20,
+      20
+    ],
+    [
+      30,
+      30
+    ],
+    [
+      70,
+      30
+    ]
+  ],
+  "v_set_profile": [
+    [
+      0,
+      25
+    ],
+    [
+      1,
+      25
+    ]
+  ],
+  "t_gap_profile": [
+    [
+      0,
+      1.8
+    ],
+    [
+      1,
+      1.8
+    ]
+  ]
+}

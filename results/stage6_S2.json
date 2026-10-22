@@ -1,0 +1,45 @@
+{
+  "name": "Lead brakes 25 -> 5 m/s at -5 m/s^2",
+  "log_name": "stage6_S2",
+  "duration": 50,
+  "gap0": 50,
+  "v_ego0": 25,
+  "lead_profile": [
+    [
+      0,
+      25
+    ],
+    [
+      20,
+      25
+    ],
+    [
+      24,
+      5
+    ],
+    [
+      50,
+      5
+    ]
+  ],
+  "v_set_profile": [
+    [
+      0,
+      25
+    ],
+    [
+      1,
+      25
+    ]
+  ],
+  "t_gap_profile": [
+    [
+      0,
+      1.8
+    ],
+    [
+      1,
+      1.8
+    ]
+  ]
+}
