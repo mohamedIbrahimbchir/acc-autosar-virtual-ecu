@@ -7,6 +7,7 @@ Document ID: ACC-REQ-002 · Version 0.2 (draft) · Status: baseline for Stages 8
 |---|---|---|
 | 0.1 | 2026-10 | Initial baseline (student) |
 | 0.2 | 2026-11-05 | Stage 8: §6 and §7 checked against the official UN R152 and Euro NCAP v1.2 texts (exact clauses, [VERIFY] resolved where possible); verification method added to every requirement; Euro NCAP reference moved to v1.2 |
+| 0.3 | 2026-11-05 | HARA v0.2 review: hazard list §8.1 split into malfunction (HARA) and functional insufficiency (`docs/sotif.md`); safety goals §8.2 updated (SG-04 ASIL, SG-05 / SG-06 rewritten); ACC-V-004 added (brake arbitration limit, external measure of H-02); cut-in / cut-out layout confirmed |
 
 ---
 
@@ -153,6 +154,7 @@ Verification methods in this table were added in v0.2 (proposal, to be reviewed)
 | ACC-V-001 | Replace the kinematic first-order model by a longitudinal dynamics model: mass, aerodynamic drag, rolling resistance, road slope, powertrain torque limits and lag, brake torque limits and lag (Vehicle Dynamics / Powertrain Blockset, or an equivalent Simulink model). | Design (simulation realism) | Model review + open-loop plausibility tests (coast-down, full-throttle acceleration, full braking vs. expected values) |
 | ACC-V-002 | The ACC output becomes an acceleration request; a separate arbitration block converts it into engine torque or brake pressure. | Design | Architecture review + step-response test of the arbitration block (requested vs. achieved acceleration) |
 | ACC-V-003 | Model parameters shall be documented (mass, Cd·A, Crr, max torque, max brake decel ≈ 9 m/s² on dry road). | Design | Document review (parameter table with sources) |
+| ACC-V-004 | The brake arbitration (ESC / brake control unit, separate item, modelled in the vehicle model) shall limit every deceleration request coming from ACC to the ACC authority, ≤ 5 m/s², whatever value ACC requests. AEB brake requests shall use a separate path that is not subject to this limit. | HARA assumption A-07 (external measure for H-02), `docs/hara.md` | Stage 11: fault injection on the ACC output (request −9 m/s²) → achieved deceleration ≤ 5 m/s² (+ model tolerance); AEB request of −9 m/s² passes through unlimited; arbitration model review |
 
 ---
 
@@ -261,10 +263,13 @@ Expected changes: lower peak decelerations (≤ 3.5 m/s²), longer transients, a
 |---|---|---|
 | H-01 | Unintended acceleration | Ego accelerates into the lead vehicle |
 | H-02 | Unintended or excessive deceleration | Rear-end collision by the following vehicle |
-| H-03 | Insufficient deceleration (missing or late braking) | Collision with the lead vehicle |
+| H-03 | Unexpected loss / interruption of ACC deceleration due to a fault (nominal authority limit and late takeover → `docs/sotif.md` TC-01, TC-02) | Collision with the lead vehicle |
 | H-04 | Unintended activation / failure to deactivate (brake override ignored) | Driver loses control authority |
-| H-05 | Wrong target selection | Brakes for an adjacent-lane car, or ignores the in-lane car |
-| H-06 | Loss of driver information (wrong state shown) | Driver over-relies on ACC |
+| H-05 | Wrong target selection due to a fault (perception limits → `docs/sotif.md` TC-03 to TC-06) | Brakes for an adjacent-lane car, or ignores the in-lane car |
+| H-06 | Loss of driver information (wrong state shown) – indirect contributor | Driver over-relies on ACC |
+
+Only malfunctions (E/E faults) are rated in the HARA (ISO 26262). Functional insufficiencies
+(hazards without a fault) are analysed in `docs/sotif.md` (ISO 21448).
 
 **ASIL:** each hazardous event is rated by Severity (S0–S3), Exposure (E0–E4) and
 Controllability (C0–C3); the ASIL comes from the table in ISO 26262-3. The ratings must be
@@ -272,18 +277,19 @@ argued in the HARA document. Do **not** copy an ASIL from another project.
 
 ### 8.2 Candidate safety goals (to be confirmed by the HARA)
 
-Updated in v0.2 to match the **HARA draft** (`docs/hara.md`, not yet reviewed): SG-01/SG-03
-confirmed, SG-02/SG-04 adjusted, SG-05/SG-06 new. ASILs are proposals until the HARA is
-validated.
+Matches the **HARA draft v0.2** (`docs/hara.md`, not yet validated). ASILs are proposals until
+the HARA is validated. v0.3 changes: SG-02 depends on A-07 / ACC-V-004; SG-04 ASIL lowered to B
+(H-06 indirect contributor); SG-05 and SG-06 rewritten for the fault case only (functional
+insufficiencies → `docs/sotif.md`), SG-06 ASIL raised to C.
 
 | ID | Safety goal | Safe state | Source | Verification |
 |---|---|---|---|---|
 | SG-01 | Avoid an acceleration request higher than the requested acceleration plus tolerance, and any acceleration request when no acceleration is required. (H-01, H-04; ASIL C proposed) | ACC OFF, acceleration request ramped to 0, driver informed | HARA draft (docs/hara.md) | Fault injection on the controller output + review of SM-02 / SM-03 |
-| SG-02 | Avoid a deceleration request beyond the ACC authority (ACC-F-020), and any deceleration request without a valid in-path target, unless AEB requests braking. (H-02, H-05a; ASIL B proposed) | ACC OFF with takeover request, deceleration ramped to 0 within the jerk limit | HARA draft (docs/hara.md) | Max-decel monitor in all scenarios + fault injection (false target) |
+| SG-02 | Avoid a deceleration request beyond the ACC authority (ACC-F-020), and any deceleration request without a valid in-path target, unless AEB requests braking. (H-02, H-05a; ASIL B proposed, relies on external measure A-07 / ACC-V-004 — ASIL C without it) | ACC OFF with takeover request, deceleration ramped to 0 within the jerk limit | HARA draft (docs/hara.md) | Max-decel monitor in all scenarios + fault injection (false target) |
 | SG-03 | Ensure that a brake-pedal action always deactivates ACC (to STANDBY) and removes any ACC acceleration request. (H-04; ASIL C proposed) | ACC STANDBY | HARA draft (docs/hara.md) | Override tests in every ACC state + state-machine coverage |
-| SG-04 | Avoid displaying an ACC state, set speed, time gap or target status that differs from the actual one; inform the driver of every state change and failure. (H-06; ASIL C proposed) | Warning shown, ACC OFF | HARA draft (docs/hara.md) | HMI signal consistency check (display vs. internal state) in all scenarios + fault injection |
-| SG-05 | Ensure that ACC requests the deceleration needed to keep the desired clearance within its authority; when the needed deceleration exceeds the authority, issue a takeover request in time. (H-03, H-05b; ASIL C proposed) | Takeover request; ACC keeps braking at its maximum authority until the driver takes over | HARA draft (docs/hara.md) | Hard-braking lead scenarios (NCAP-CCRb, S2) + takeover-request timing check |
-| SG-06 | Ensure that the followed target is the closest in-path vehicle. (H-05; ASIL B proposed) | Takeover request, fall back to speed control without acceleration step | HARA draft (docs/hara.md) | Target discrimination test ISO-T-03 + cut-in / cut-out scenarios |
+| SG-04 | Avoid displaying an ACC state, set speed, time gap or target status that differs from the actual one; inform the driver of every state change and failure. (H-06, indirect contributor; ASIL B proposed, A if C1 is accepted) | Warning shown, ACC OFF | HARA draft (docs/hara.md) | HMI signal consistency check (display vs. internal state) in all scenarios + fault injection |
+| SG-05 | Avoid an unexpected loss or reduction of the ACC deceleration request while deceleration is still required; if ACC can no longer decelerate because of a fault, issue a takeover request. (H-03; ASIL C proposed) | Takeover request; deceleration request held, then ramped out only after driver takeover or ACC OFF | HARA draft (docs/hara.md) | Fault injection during deceleration phases (S2, NCAP-CCRb): interrupted / frozen / reduced deceleration request → detection, takeover request, no unexpected loss of deceleration |
+| SG-06 | Avoid selecting a target other than the closest in-path vehicle as a consequence of a fault (corrupted, stale or swapped target data, fault in the selection logic). (H-05; ASIL C proposed) | Takeover request, fall back to speed control without acceleration step | HARA draft (docs/hara.md) | Fault injection on target data (corrupted, stale, swapped IDs) in multi-target scenarios (ISO-T-03, cut-in / cut-out) → detection and safe reaction |
 
 ### 8.3 Safety mechanisms (software level)
 
@@ -315,7 +321,8 @@ Verification methods added in v0.2 (proposal, to be reviewed).
 
 - **SOTIF (ISO 21448):** list the triggering conditions (sensor noise, dropout, cut-in,
   cut-out, adjacent-lane target, curve, heavy braking lead) and cover each one with at
-  least one scenario in §7. Report residual risk qualitatively.
+  least one scenario in §7. Report residual risk qualitatively. → `docs/sotif.md` (DRAFT,
+  TC-01 to TC-09), which also takes the functional-insufficiency part of H-03 and H-05.
 - **Cybersecurity (ISO/SAE 21434):** out of scope for the simulation. The ROS 2 test bench
   is not a vehicle network. Document this as a limitation; mention SROS2 (ROS 2 security)
   for the test bench and AUTOSAR SecOC for production.
