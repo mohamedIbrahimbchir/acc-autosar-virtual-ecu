@@ -734,62 +734,30 @@ end
 % =========================================================================
 function link_requirements(folder)
 % Link blocks, states and transitions of acc_controller_v2 to acc_requirements.slreqx.
-mdl = 'acc_controller_v2';
+% The expected links are defined once in acc2_trace_map.m (also used by
+% tests/check_traceability.m).
+M = acc2_trace_map();
+mdl = M.model;
 rs_file = fullfile(folder, 'acc_requirements.slreqx');
 rs = slreq.load(rs_file);
 if ~bdIsLoaded(mdl)
   load_system(fullfile(folder, [mdl '.slx']));
 end
 
-blocks = {
-  'HMI_Inputs',               {'ACC-F-032'}
-  'HMI_Inputs/gap_selector',  {'ACC-F-011', 'ACC-F-012', 'ACC-F-032'}
-  'SM01_InputPlausibility',   {'SM-01'}
-  'LSRA_VLow',                {'ACC-F-005'}
-  'ControlLaw_Core',          {'ACC-F-002', 'ACC-F-010', 'ACC-F-013', 'ACC-F-014'}
-  'Mode_Hysteresis',          {'ACC-F-003'}
-  'Driver_Overrides',         {'ACC-F-005', 'ACC-F-031'}
-  'ISO_Limits',               {'ACC-F-020', 'ACC-F-021', 'ACC-F-022'}
-  'Takeover_Request',         {'ACC-F-023'}
-  'SM03_Degradation',         {'SM-03', 'SG-01', 'SG-05'}
-  'SM02_OutputLimiter',       {'SM-02', 'SG-01', 'SG-02'}
-  'SM04_StateMonitor',        {'SM-04', 'SG-03'}
-  'HMI_Outputs',              {'ACC-F-025', 'ACC-F-033', 'SG-04'}
-  };
 n = 0;
-for i = 1:size(blocks, 1)
-  h = get_param([mdl '/' blocks{i, 1}], 'Handle');
-  n = n + make_links(rs, h, blocks{i, 2});
+for i = 1:size(M.blocks, 1)
+  h = get_param([mdl '/' M.blocks{i, 1}], 'Handle');
+  n = n + make_links(rs, h, M.blocks{i, 2});
 end
-
-ch = find(sfroot, '-isa', 'Stateflow.Chart', 'Path', [mdl '/ACC_StateMachine']);
-states = {
-  'OFF',       {'ACC-F-001'}
-  'STANDBY',   {'ACC-F-001'}
-  'ACTIVE',    {'ACC-F-001', 'ACC-F-032'}
-  'SPEED',     {'ACC-F-002', 'ACC-F-003'}
-  'FOLLOWING', {'ACC-F-002', 'ACC-F-003'}
-  };
-for i = 1:size(states, 1)
-  s = find(ch, '-isa', 'Stateflow.State', 'Name', states{i, 1});
-  n = n + make_links(rs, s, states{i, 2});
+ch = find(sfroot, '-isa', 'Stateflow.Chart', 'Path', [mdl '/' M.chart]);
+for i = 1:size(M.states, 1)
+  s = find(ch, '-isa', 'Stateflow.State', 'Name', M.states{i, 1});
+  n = n + make_links(rs, s, M.states{i, 2});
 end
-trans = {
-  'trans_id = 1;',  {'ACC-F-001'}
-  'trans_id = 2;',  {'ACC-F-001', 'ACC-F-007'}
-  'trans_id = 3;',  {'ACC-F-005', 'ACC-F-032'}
-  'trans_id = 4;',  {'ACC-F-005', 'ACC-F-032'}
-  'trans_id = 5;',  {'ACC-F-030', 'SG-03'}
-  'trans_id = 6;',  {'ACC-F-001'}
-  'trans_id = 7;',  {'ACC-F-001'}
-  'trans_id = 8;',  {'ACC-F-007', 'SG-04'}
-  'trans_id = 9;',  {'ACC-F-003'}
-  'trans_id = 10;', {'ACC-F-003'}
-  };
 all_t = find(ch, '-isa', 'Stateflow.Transition');
-for i = 1:size(trans, 1)
-  t = all_t(contains({all_t.LabelString}, trans{i, 1}));
-  n = n + make_links(rs, t(1), trans{i, 2});
+for i = 1:size(M.trans, 1)
+  t = all_t(contains({all_t.LabelString}, M.trans{i, 1}));
+  n = n + make_links(rs, t(1), M.trans{i, 2});
 end
 
 save_system(mdl);

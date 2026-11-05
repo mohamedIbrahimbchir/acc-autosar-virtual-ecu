@@ -84,6 +84,10 @@ if isfield(logs, 'S7')
   compare_s7(logs.S7, S(strcmp({S.id}, 'S7')), P, res_dir);
 end
 fprintf('\nResults in %s\n', res_dir);
+
+% --- 6. Traceability (errors if a model link points to the wrong requirement) ----
+close_system(mdl, 0);
+check_traceability(@acc2_trace_map);
 end
 
 % =========================================================================

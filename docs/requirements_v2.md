@@ -7,6 +7,7 @@ Document ID: ACC-REQ-002 · Version 0.2 (draft) · Status: baseline for Stages 8
 |---|---|---|
 | 0.1 | 2026-10 | Initial baseline (student) |
 | 0.2 | 2026-11-05 | Stage 8: §6 and §7 checked against the official UN R152 and Euro NCAP v1.2 texts (exact clauses, [VERIFY] resolved where possible); verification method added to every requirement; Euro NCAP reference moved to v1.2 |
+| 0.5 | 2026-11-05 | AEB-010 added: Stage 10 acceptance criterion on the S7 cut-in (FCW before time gap < 0.5 s, no collision, no AEB false activation) |
 | 0.4 | 2026-11-05 | §8.2 aligned with the reviewed HARA v1.0 (conditionally approved): SG ASILs final, approval conditions C-01..C-03 referenced, C-01 linked to ACC-V-004 |
 | 0.3 | 2026-11-05 | HARA v0.2 review: hazard list §8.1 split into malfunction (HARA) and functional insufficiency (`docs/sotif.md`); safety goals §8.2 updated (SG-04 ASIL, SG-05 / SG-06 rewritten); ACC-V-004 added (brake arbitration limit, external measure of H-02); cut-in / cut-out layout confirmed |
 
@@ -180,6 +181,7 @@ targets in the simulation).
 | AEB-007 | False reactions shall be minimised: collision warnings minimised and no emergency braking where there is no risk of an imminent collision. Assessment scenarios: (1) left/right turn at an intersection, (2) left/right turn of a forward vehicle, (3) curved road with guard pipes and a stationary object, (4) lane change due to road construction. | S3 §5.1.6, Annex 3 Appendix 2 (scenarios 1–4) | Cut-out / adjacent-lane scenarios + the Annex 3 App. 2 scenarios that can be built in Webots (3, 4) |
 | AEB-008 | Arbitration: when AEB requests braking, its request overrides the ACC request (minimum of the two accelerations). | Design | Combined scenarios |
 | AEB-009 | A failure warning (constant yellow optical signal) shall be given when a failure prevents the AEB requirements from being met, including non-electrical failures such as sensor blindness or misalignment. | S3 §5.1.4.1, §5.1.4.1.2, §5.5.4 | Fault injection test (S3 §6.8) |
+| AEB-010 | **Stage 10 acceptance criterion, S7 cut-in** (lead at 20 m/s appears 15 m ahead of the ego at 25 m/s, ACC v2 + FCW/AEB active): (a) the FCW is issued before the time gap d / v_ego drops below 0.5 s; (b) no collision; (c) AEB emergency braking does not trigger if ACC alone avoids the collision (no false activation). Context: in Stage 9 ACC v2 alone avoids the collision in S7 with a minimum distance of 5.6 m (time gap below 0.5 s), without takeover request. | Project decision (Stage 9 review); SOTIF TC-04 (`docs/sotif.md`); S3 §5.2.1.1 (FCW before braking), §5.1.6 (false reaction avoidance) | Stage 10: S7 run with ACC v2 + FCW/AEB, logged FCW time vs. time-gap trace, collision check, AEB braking flag = 0 if the ACC-only run of S7 has no collision |
 
 Out of the R152 car-to-car requirements, the following are **not modelled** in the simulation and
 are listed for completeness: electromagnetic compatibility (§5.1.2, UN R10), electronic

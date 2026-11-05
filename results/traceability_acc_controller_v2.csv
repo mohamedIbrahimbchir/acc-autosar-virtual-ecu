@@ -1,0 +1,30 @@
+element,expected,actual,result
+block: HMI_Inputs,ACC-F-001,ACC-F-032,FAIL: Ids differ
+block: HMI_Inputs/gap_selector,ACC-F-011 ACC-F-012 ACC-F-032,ACC-F-011 ACC-F-012 ACC-F-032,OK
+block: SM01_InputPlausibility,SM-01,SM-01,OK
+block: LSRA_VLow,ACC-F-005,ACC-F-005,OK
+block: ControlLaw_Core,ACC-F-002 ACC-F-010 ACC-F-013 ACC-F-014,ACC-F-002 ACC-F-010 ACC-F-013 ACC-F-014,OK
+block: Mode_Hysteresis,ACC-F-003,ACC-F-003,OK
+block: Driver_Overrides,ACC-F-005 ACC-F-031,ACC-F-005 ACC-F-031,OK
+block: ISO_Limits,ACC-F-020 ACC-F-021 ACC-F-022,ACC-F-020 ACC-F-021 ACC-F-022,OK
+block: Takeover_Request,ACC-F-023,ACC-F-023,OK
+block: SM03_Degradation,SG-01 SG-05 SM-03,SG-01 SG-05 SM-03,OK
+block: SM02_OutputLimiter,SG-01 SG-02 SM-02,SG-01 SG-02 SM-02,OK
+block: SM04_StateMonitor,SG-03 SM-04,SG-03 SM-04,OK
+block: HMI_Outputs,ACC-F-025 ACC-F-033 SG-04,ACC-F-025 ACC-F-033 SG-04,OK
+state: OFF,ACC-F-001,ACC-F-001,OK
+state: STANDBY,ACC-F-001,ACC-F-001,OK
+state: ACTIVE,ACC-F-001 ACC-F-032,ACC-F-001 ACC-F-032,OK
+state: SPEED,ACC-F-002 ACC-F-003,ACC-F-002 ACC-F-003,OK
+state: FOLLOWING,ACC-F-002 ACC-F-003,ACC-F-002 ACC-F-003,OK
+transition: trans_id = 1;,ACC-F-001,ACC-F-001,OK
+transition: trans_id = 2;,ACC-F-001 ACC-F-007,ACC-F-001 ACC-F-007,OK
+transition: trans_id = 3;,ACC-F-005 ACC-F-032,ACC-F-005 ACC-F-032,OK
+transition: trans_id = 4;,ACC-F-005 ACC-F-032,ACC-F-005 ACC-F-032,OK
+transition: trans_id = 5;,ACC-F-030 SG-03,ACC-F-030 SG-03,OK
+transition: trans_id = 6;,ACC-F-001,ACC-F-001,OK
+transition: trans_id = 7;,ACC-F-001,ACC-F-001,OK
+transition: trans_id = 8;,ACC-F-007 SG-04,ACC-F-007 SG-04,OK
+transition: trans_id = 9;,ACC-F-003,ACC-F-003,OK
+transition: trans_id = 10;,ACC-F-003,ACC-F-003,OK
+all links of the model,51 links,51 links,OK

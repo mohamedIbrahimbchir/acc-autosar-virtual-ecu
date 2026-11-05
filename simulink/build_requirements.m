@@ -1,9 +1,15 @@
 function build_requirements()
 % BUILD_REQUIREMENTS  Import docs/requirements_v2.md into Requirements Toolbox.
 %
-%   Creates simulink/acc_requirements.slreqx (overwritten on every run) with one
-%   requirement per ID, grouped by document section. The markdown document is the
-%   single source of truth: change the document, then re-run this script.
+%   Updates simulink/acc_requirements.slreqx IN PLACE (creates it on the first run),
+%   one requirement per ID, grouped by document section. The markdown document is
+%   the single source of truth: change the document, then re-run this script.
+%
+%   Stable internal IDs: model links point to the internal (SID) ID of a requirement,
+%   so the set is never rebuilt from scratch. Each requirement is found by its custom
+%   Id and updated; new Ids are appended at the end of their group; Ids that are no
+%   longer in the document are kept and marked Status = "Deleted" (summary prefixed
+%   with [DELETED]) so that existing links still resolve and show up as stale.
 %
 %   Imported ID families: ACC-F, ACC-S, ACC-V, AEB, SG, SM, SW (requirements) and
 %   NCAP, ISO-T (validation scenarios). Not imported: hazards H-xx (they live in
@@ -15,6 +21,7 @@ function build_requirements()
 %     VerifyStatus  "Open [VERIFY]" if the row still contains a [VERIFY] tag,
 %                   otherwise "Source checked" or "Design"
 %     Section       document section the row comes from
+%     Status        "Active" or "Deleted"
 %
 %   Stage 8 exit criterion: every requirement has an ID, a source and a
 %   verification method. The script stops with an error if one is missing.
@@ -29,19 +36,23 @@ rs_file  = fullfile(here, [rs_name '.slreqx']);
 rows = parse_requirement_tables(doc_file);
 check_rows(rows);
 
-% --- Fresh requirement set ---------------------------------------------
+% --- Open the existing set (or create it once) ---------------------------
 slreq.clear();
 if exist(rs_file, 'file')
-  delete(rs_file);
+  rs = slreq.load(rs_file);
+  created = false;
+else
+  rs = slreq.new(rs_file);
+  created = true;
 end
-rs = slreq.new(rs_file);
 rs.Description = sprintf(['Imported from docs/requirements_v2.md (ACC-REQ-002) by ' ...
-                          'simulink/build_requirements.m on %s. Do not edit here: ' ...
+                          'simulink/build_requirements.m, last update %s. Do not edit here: ' ...
                           'edit the document and re-run the script.'], char(datetime('now')));
-addAttribute(rs, 'Source',       'Edit', 'Description', 'Source column of ACC-REQ-002');
-addAttribute(rs, 'Verification', 'Edit', 'Description', 'Verification method');
-addAttribute(rs, 'VerifyStatus', 'Edit', 'Description', 'Open [VERIFY] / Source checked / Design');
-addAttribute(rs, 'Section',      'Edit', 'Description', 'Section of ACC-REQ-002');
+ensure_attribute(rs, 'Source',       'Source column of ACC-REQ-002');
+ensure_attribute(rs, 'Verification', 'Verification method');
+ensure_attribute(rs, 'VerifyStatus', 'Open [VERIFY] / Source checked / Design');
+ensure_attribute(rs, 'Section',      'Section of ACC-REQ-002');
+ensure_attribute(rs, 'Status',       'Active / Deleted (no longer in ACC-REQ-002)');
 
 % --- Groups (one parent per ID family, in document order) ----------------
 groups = {
@@ -58,33 +69,70 @@ groups = {
 parents = containers.Map();
 for g = 1:size(groups, 1)
   if ~isKey(parents, groups{g, 2})
-    parents(groups{g, 2}) = add(rs, 'Id', groups{g, 2}, 'Summary', groups{g, 3}, ...
-                                'Type', 'Container');
+    p = find(rs, 'Type', 'Requirement', 'Id', groups{g, 2});
+    if isempty(p)
+      p = add(rs, 'Id', groups{g, 2}, 'Summary', groups{g, 3}, 'Type', 'Container');
+    else
+      p.Summary = groups{g, 3};
+    end
+    parents(groups{g, 2}) = p;
   end
 end
 
-% --- Requirements ---------------------------------------------------------
+% --- Requirements: update by custom Id, append new ones ------------------
 counts = containers.Map();
+n_new = 0;
+n_upd = 0;
 for i = 1:numel(rows)
   r = rows(i);
-  g = find(strcmp(groups(:, 1), r.family), 1);
-  parent = parents(groups{g, 2});
-  req = add(parent, 'Id', r.id, 'Summary', summary_of(r.text), ...
-            'Description', r.description);
+  req = find(rs, 'Type', 'Requirement', 'Id', r.id);
+  if isempty(req)
+    g = find(strcmp(groups(:, 1), r.family), 1);
+    req = add(parents(groups{g, 2}), 'Id', r.id);      % appended at the end of its group
+    n_new = n_new + 1;
+  else
+    n_upd = n_upd + 1;
+  end
+  req.Summary = summary_of(r.text);
+  req.Description = r.description;
   setAttribute(req, 'Source',       r.source);
   setAttribute(req, 'Verification', r.verification);
   setAttribute(req, 'VerifyStatus', r.status);
   setAttribute(req, 'Section',      r.section);
+  setAttribute(req, 'Status',       'Active');
   if isKey(counts, r.family)
     counts(r.family) = counts(r.family) + 1;
   else
     counts(r.family) = 1;
   end
 end
+
+% --- Ids no longer in the document: mark Deleted, never remove ------------
+all_reqs = find(rs, 'Type', 'Requirement');
+doc_ids = {rows.id};
+deleted = {};
+for i = 1:numel(all_reqs)
+  q = all_reqs(i);
+  if startsWith(q.Id, 'GRP-') || ismember(q.Id, doc_ids)
+    continue;
+  end
+  setAttribute(q, 'Status', 'Deleted');
+  if ~startsWith(q.Summary, '[DELETED] ')
+    q.Summary = ['[DELETED] ' q.Summary];
+  end
+  deleted{end+1} = q.Id; %#ok<AGROW>
+end
 save(rs);
 
 % --- Report ---------------------------------------------------------------
-fprintf('build_requirements: %d entries written to %s\n', numel(rows), rs_file);
+if created
+  fprintf('build_requirements: created %s\n', rs_file);
+end
+fprintf('build_requirements: %d entries (%d updated, %d new, %d marked Deleted) in %s\n', ...
+        numel(rows), n_upd, n_new, numel(deleted), rs_file);
+if ~isempty(deleted)
+  fprintf('  deleted: %s\n', strjoin(deleted, ', '));
+end
 for g = 1:size(groups, 1)
   if isKey(counts, groups{g, 1})
     fprintf('  %-6s %3d\n', groups{g, 1}, counts(groups{g, 1}));
@@ -186,6 +234,15 @@ if ~isempty(missing)
 end
 if ~isempty(msg)
   error('build_requirements: Stage 8 exit criterion not met:\n%s', msg);
+end
+end
+
+function ensure_attribute(rs, name, desc)
+% Add a custom attribute only if the set does not have it yet.
+try
+  inspectAttribute(rs, name);
+catch
+  addAttribute(rs, name, 'Edit', 'Description', desc);
 end
 end
 
