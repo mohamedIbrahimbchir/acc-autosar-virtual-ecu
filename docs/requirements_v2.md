@@ -1,0 +1,359 @@
+# ACC v2 – Standards Baseline and System Requirements
+
+Project: Adaptive Cruise Control (Webots + ROS 2 + MATLAB/Simulink)
+Document ID: ACC-REQ-002 · Version 0.2 (draft) · Status: baseline for Stages 8–14
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-10 | Initial baseline (student) |
+| 0.2 | 2026-11-05 | Stage 8: §6 and §7 checked against the official UN R152 and Euro NCAP v1.2 texts (exact clauses, [VERIFY] resolved where possible); verification method added to every requirement; Euro NCAP reference moved to v1.2 |
+
+---
+
+## 0. Scope and honesty statement (read first)
+
+**Goal of v2:** turn the validated v1 prototype into a *production-oriented* ACC that is
+designed against every publicly documented requirement that applies to an ACC function,
+developed with an ISO 26262-aligned V-cycle, and delivered as AUTOSAR-ready C code.
+
+**What "compliant" means in this project:**
+
+| Claim we CAN make | Claim we CANNOT make |
+|---|---|
+| Designed against the requirements of ISO 15622, UN R152 and the Euro NCAP ACC protocol as far as their content is publicly available | "Certified" or "homologated" — that requires an accredited body, an organisation with a certified process, qualified tools and a real vehicle |
+| Developed following an ISO 26262-aligned process (HARA, safety goals, traceability, coverage) | ISO 26262 compliance (needs independent confirmation reviews, safety case, tool qualification) |
+| Verified in MIL / SIL simulation against the standard test scenarios | Proven safe on a real road — never test this software in a real vehicle |
+
+**Source access status.** Some standards are paywalled and cannot be downloaded legally
+for free. Every requirement below is tagged with its source. Requirements taken from a
+public preview or a secondary source are tagged **[VERIFY]**: their value must be checked
+against the official text before any claim of compliance.
+
+---
+
+## 1. Source register
+
+| ID | Document | Access | What we use it for |
+|---|---|---|---|
+| S1 | ISO 15622:2018 – Adaptive cruise control systems, performance requirements and test procedures | Paid (ISO / AFNOR). Public preview covers clauses 1 to 6.2.3.1 | ACC states, control strategy, time gap, operational limits, tests |
+| S2 | Secondary sources on ISO 15622 operational limits (published papers, patents) | Free | Acceleration, deceleration and jerk limits [VERIFY] |
+| S3 | UN Regulation No 152 – AEBS for M1/N1, EU OJ L 2024/2497 of 27.9.2024: consolidated text up to Supplement 3 to the 02 series of amendments (entry into force 24.9.2023). Documentation copy: only the UNECE original texts have legal effect | **Free** on EUR-Lex; local copy `docs/standards/` (see README) | Separate emergency braking function (AEB) and warning |
+| S4 | Euro NCAP Safe Driving – Vehicle Assistance protocol **v1.2 (July 2026, implementation January 2026)**. Replaces v1.1 (Oct 2025), which is no longer published. Note: the cover also prints "Version 1.1.0 — July 2026"; every page footer says "Version 1.2 — July 2026" | **Free**, sharing allowed for non-commercial educational use; local copy `docs/standards/` | ACC Car-to-Car test scenarios and scoring |
+| S5 | ISO 26262:2018 parts 3, 4, 6, 8 – Functional safety | Paid | Process: HARA, ASIL, safety requirements, verification |
+| S6 | ISO 21448:2022 (SOTIF) | Paid | Triggering conditions, scenario-based validation |
+| S7 | ISO/SAE 21434:2021 – Cybersecurity | Paid | Out of scope for the simulation (see §9) |
+| S8 | AUTOSAR Classic Platform specifications | **Free** on autosar.org | SWC structure, ports, runnables, ARXML |
+| S9 | MISRA C:2012 / MISRA C:2023 | Low cost (≈ £15 PDF) | Coding rules for generated / hand-written C |
+| S10 | MathWorks Model Advisor (MAB guidelines, ISO 26262 checks) | Included in Simulink Check | Model guideline checks |
+
+> Action for the student: ask the university library (BU) whether AFNOR / ISO standards
+> are accessible on campus; this would remove most [VERIFY] tags.
+
+---
+
+## 2. Item definition (ISO 26262-3 style)
+
+- **Item:** ACC function of a passenger car (M1), longitudinal control only.
+- **Type (S1, cl. 5):** target = **FSRA** (full speed range, follows down to standstill).
+  Implementation is phased: Phase A = LSRA type 2 behaviour (automatic transmission,
+  minimum operating speed v_low), Phase B = FSRA extension (stop, hold, go).
+- **Operational design domain:** motorways and expressways, free-flowing and congested
+  traffic, dry road, straight road first, curves in a later stage.
+- **Inputs:** ego speed, lead vehicle distance and relative speed (from radar model),
+  driver controls (ON/OFF, SET, RESUME, CANCEL, set speed, time gap), brake pedal,
+  accelerator pedal, system health.
+- **Outputs:** acceleration request (to powertrain/brake arbitration), brake light request,
+  driver display (state, set speed, time gap, target detected), takeover request.
+- **Separate function:** emergency braking is NOT part of ACC. It is handled by a
+  separate AEB function (§6), as in production vehicles.
+
+---
+
+## 3. ACC functional requirements (from ISO 15622 – S1)
+
+Wording is paraphrased; clause numbers refer to ISO 15622:2018.
+
+### 3.1 States and control strategy
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-F-001 | The system shall implement the states OFF, STANDBY and ACTIVE; ACTIVE has the sub-states SPEED CONTROL and FOLLOWING CONTROL (plus HOLD for FSRA). | S1 §3.12, §6.1 | State machine review + transition tests |
+| ACC-F-002 | When ACTIVE, the system shall control the speed to whichever is lower: the speed that keeps the desired clearance to the forward vehicle, or the set speed. | S1 §6.1 | Scenarios S1, S3, S4 |
+| ACC-F-003 | Switching between speed control and following control shall be automatic. | S1 §6.2.1 | Scenarios S3, S4 |
+| ACC-F-004 | If several forward vehicles exist, the target to follow shall be selected automatically (closest in-path vehicle). | S1 §6.1, §6.2.3.3 | Target discrimination test |
+| ACC-F-005 | (LSRA) Activation from STANDBY shall be inhibited below v_low; if speed drops below v_low while ACTIVE, automatic acceleration shall be inhibited (optionally fall back to STANDBY). | S1 §6.1 | Low-speed tests |
+| ACC-F-006 | (FSRA) After the vehicle has come to a stop, the system shall enter HOLD within 3 s and keep the vehicle stationary by automatic braking. | S1 §6.1 | Stop & hold test |
+| ACC-F-007 | Failure reactions may force an automatic switch to OFF; the driver shall be informed. | S1 Fig. 3, §6.6 [VERIFY] | Fault injection tests |
+
+### 3.2 Time gap and clearance
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-F-010 | Time gap τ = clearance / ego speed (clearance = bumper to bumper). | S1 §3.8 | Design |
+| ACC-F-011 | The minimum selectable steady-state time gap τ_min shall be ≥ 0.8 s for all speeds. | S1 §6.2.3.1 | Parameter check + steady-state test |
+| ACC-F-012 | At least one selectable time gap shall lie between 1.5 s and 2.2 s for speeds above 8 m/s. | S1 §6.2.3.1 | Parameter check |
+| ACC-F-013 | In steady state the clearance shall be at least MAX(c_min, τ_min · v). | S1 §6.2.3.1 | Steady-state tests at several speeds |
+| ACC-F-014 | In transients (e.g. cut-in) the clearance may temporarily drop below the minimum; the system shall then recover the desired clearance. Recovery shall be gradual ("fall back"), not an emergency manoeuvre. | S1 §6.2.3.1 | Cut-in scenarios |
+| ACC-F-015 | (FSRA) Starting from steady-state following, the system shall be able to stop behind a gradually stopping vehicle (test with v_stopping = 10 m/s and deceleration a_stopping). | S1 §6.2.3.1, §7.3 – a_stopping value [VERIFY] | Stop capability test |
+
+**Design choice (v2):** selectable time gaps = {1.0 s, 1.5 s, 1.8 s (default), 2.2 s};
+c_min = 5 m. This satisfies ACC-F-011 and ACC-F-012.
+
+### 3.3 Operational limits (comfort and authority)
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-F-020 | Automatic deceleration shall not exceed 3.5 m/s² at speeds above 20 m/s and 5 m/s² at speeds below 5 m/s (linear interpolation in between). | S2 → S1 §6.4 [VERIFY averaging window] | Max-decel monitor in all tests |
+| ACC-F-021 | Automatic acceleration shall not exceed 2.0 m/s² (averaged over a short window). | S2 → S1 §6.4 [VERIFY] | Max-accel monitor in all tests |
+| ACC-F-022 | Rate of change of deceleration (jerk) shall not exceed 2.5 m/s³ above 20 m/s and 5 m/s³ below 5 m/s. | S2 → S1 §6.4 [VERIFY] | Jerk monitor in all tests |
+| ACC-F-023 | If the deceleration needed to keep a safe clearance exceeds the ACC authority, the system shall request the driver to take over (audible + visual). It shall not exceed its authority to compensate. | S1 §6.3 / §6.4 [VERIFY] | Hard-braking lead scenarios |
+| ACC-F-024 | The ACC deceleration capability shall be stated in the owner's manual (here: in the report). | S1 §5.1 | Document review |
+| ACC-F-025 | Brake lights shall be activated when ACC applies the brakes. | S1 §6.5 [VERIFY details] | Signal check |
+
+### 3.4 Driver interface and override
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-F-030 | Pressing the brake pedal shall deactivate ACC (to STANDBY), at least when the driver brake demand exceeds the ACC brake demand. | S1 §6.3.1 (as cited by published papers) [VERIFY] | Override test |
+| ACC-F-031 | Pressing the accelerator shall override ACC acceleration; ACC shall not brake while the driver accelerates; control resumes when the pedal is released. | S1 §6.3.1 [VERIFY] | Override test |
+| ACC-F-032 | The driver shall be able to set/adjust the set speed and the time gap; the selected time gap shall be shown at least at activation. | S1 §6.3 [VERIFY] | HMI signal test |
+| ACC-F-033 | The display shall show: ACC state, set speed, selected time gap, target detected. | S1 §6.3.2 [VERIFY] | HMI signal test |
+
+### 3.5 Stationary and slow objects
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-F-040 | Reaction to stationary or slow-moving objects (slower than max(1 m/s, 10 % of ego speed)) is not required by ISO 15622; if not supported, this shall be stated to the driver. | S1 §3.15, §6.2.2 | Document review |
+| ACC-F-041 | **Design choice v2:** support stationary targets already tracked as moving (FSRA stop behind a stopping vehicle) and score the Euro NCAP CCRs scenarios (§7). | S4 | CCRs scenarios |
+
+---
+
+## 4. Sensor and perception requirements
+
+ISO 15622 defines detection zones (d0, d1, d2, d_max) and target tests (§7.4, §7.5);
+the formulas are not in the public preview [VERIFY].
+
+Verification methods in this table were added in v0.2 (proposal, to be reviewed).
+
+| ID | Requirement | Source / rationale | Verification |
+|---|---|---|---|
+| ACC-S-001 | The radar model shall provide distance, relative speed and a "target valid" flag at 20 Hz or faster. | Design | Interface review + logged message rate check (≥ 20 Hz) in every scenario |
+| ACC-S-002 | Detection range shall be large enough to stop or match speed within the ACC authority: d_max ≥ τ_max · v_set_max + (Δv²)/(2·3.5) + margin. At 130 km/h with a stationary target, this means **≥ 200 m**. | Derived from ACC-F-020 and S4 CCRs 130 km/h | Analysis (calculation note) + target acquisition range test ISO-T-02 |
+| ACC-S-003 | The radar model shall include noise, latency, dropouts, and an inactive near zone (below d0). | ISO 21448 triggering conditions | Radar model unit tests (noise statistics, latency, dropout rate, near zone) + model review |
+| ACC-S-004 | Target loss shall not cause an acceleration step: hold the last command, then ramp toward speed control. | Safety (§8) | Fault injection test: forced target loss during following, check acceleration rate ≤ jerk limit (ACC-F-022) |
+
+---
+
+## 5. Vehicle model requirements (simulation realism)
+
+Verification methods in this table were added in v0.2 (proposal, to be reviewed).
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| ACC-V-001 | Replace the kinematic first-order model by a longitudinal dynamics model: mass, aerodynamic drag, rolling resistance, road slope, powertrain torque limits and lag, brake torque limits and lag (Vehicle Dynamics / Powertrain Blockset, or an equivalent Simulink model). | Design (simulation realism) | Model review + open-loop plausibility tests (coast-down, full-throttle acceleration, full braking vs. expected values) |
+| ACC-V-002 | The ACC output becomes an acceleration request; a separate arbitration block converts it into engine torque or brake pressure. | Design | Architecture review + step-response test of the arbitration block (requested vs. achieved acceleration) |
+| ACC-V-003 | Model parameters shall be documented (mass, Cd·A, Crr, max torque, max brake decel ≈ 9 m/s² on dry road). | Design | Document review (parameter table with sources) |
+
+---
+
+## 6. AEB – separate emergency function (UN R152 – S3)
+
+ACC must stay within its comfort authority (§3.3). Collisions that need harder braking
+are handled by a separate AEB function, which replaces the "CRITICAL = −6 m/s²" mode of v1.
+
+All clause numbers refer to S3 (UN R152, consolidated up to Supplement 3 to the 02 series,
+OJ L 2024/2497). Scope of v2: **Car-to-car scenario (§5.2.1) for an M1 vehicle only**; the
+car-to-pedestrian (§5.2.2) and car-to-bicycle (§5.2.3) scenarios are out of scope (no VRU
+targets in the simulation).
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| AEB-001 | AEB shall be a separate function from ACC, active by default at every vehicle start (reinstated automatically at each new engine start / run cycle), and also active when ACC is OFF. If a manual deactivation is provided, it shall need at least two deliberate actions, shall not be possible above 10 km/h, and shall be indicated by a constant optical warning. | S3 §5.4.1.1, §5.4.1.2, §5.4.1.4, §5.4.3 (separation from ACC and "active when ACC OFF": design) | Architecture review + start-up / deactivation tests (S3 §6.9) |
+| AEB-002 | When an imminent collision with a preceding M1 vehicle in the same lane is detected, a collision warning (FCW) shall be triggered at the latest 0.8 s before emergency braking starts; if the collision cannot be anticipated that early, at the latest at the start of emergency braking. The warning shall use at least two modes out of acoustic, haptic and optical. | S3 §5.2.1.1, §5.5.1 | Timing check in the warning and activation tests (S3 §6.4, §6.5) |
+| AEB-003 | Emergency braking shall apply a braking demand of at least 5.0 m/s² to the service brake system. Higher demand is allowed for short durations during the warning (e.g. haptic brake jerk). Braking may be aborted or reduced when the collision risk has disappeared or decreased. | S3 §5.2.1.2 | Logged braking demand in AEB scenarios |
+| AEB-004 | The AEB shall be active at least between 10 km/h and 60 km/h, at all load conditions, unless deactivated as per AEB-001. Operation above 60 km/h is not required by R152; v2 design choice: AEB stays active up to the maximum vehicle speed (mitigation only, needed for the high-speed Euro NCAP scenarios of §7.1). | S3 §5.2.1.3 (above 60 km/h: design) | Speed sweep 10–60 km/h + Euro NCAP high-speed scenarios |
+| AEB-005 | Car-to-car, M1 vehicle, stationary or moving target, conditions of S3 §5.2.1.4 (a)–(d): no impact up to a relative speed of 40 km/h at maximum mass and 42 km/h at mass in running order; above that, maximum relative impact speed 15 km/h at 45, 25 km/h at 50, 30 km/h at 55 and 35 km/h at 60 km/h relative speed (at 42 km/h and maximum mass: 10 km/h). Between listed values the next higher relative speed applies. Test points: stationary target with subject speed 20, 40 (max. mass) / 42 (running order) and 60 km/h; moving target at 20 km/h with subject speed 30 and 60 km/h; start at TTC ≥ 4 s, lateral offset ≤ 0.2 m. | S3 §5.2.1.4 (table for M1), §6.4, §6.5 | AEB scenarios with the S3 §6.4 / §6.5 test points |
+| AEB-006 | The driver shall be able to interrupt the collision warning and the emergency braking by a positive action that shows awareness of the situation (e.g. kick-down, operating the direction indicator); the list of these actions shall be documented. | S3 §5.3.1, §5.3.2 | Override test |
+| AEB-007 | False reactions shall be minimised: collision warnings minimised and no emergency braking where there is no risk of an imminent collision. Assessment scenarios: (1) left/right turn at an intersection, (2) left/right turn of a forward vehicle, (3) curved road with guard pipes and a stationary object, (4) lane change due to road construction. | S3 §5.1.6, Annex 3 Appendix 2 (scenarios 1–4) | Cut-out / adjacent-lane scenarios + the Annex 3 App. 2 scenarios that can be built in Webots (3, 4) |
+| AEB-008 | Arbitration: when AEB requests braking, its request overrides the ACC request (minimum of the two accelerations). | Design | Combined scenarios |
+| AEB-009 | A failure warning (constant yellow optical signal) shall be given when a failure prevents the AEB requirements from being met, including non-electrical failures such as sensor blindness or misalignment. | S3 §5.1.4.1, §5.1.4.1.2, §5.5.4 | Fault injection test (S3 §6.8) |
+
+Out of the R152 car-to-car requirements, the following are **not modelled** in the simulation and
+are listed for completeness: electromagnetic compatibility (§5.1.2, UN R10), electronic
+control system safety documentation (§5.1.3, Annex 3), braking system / ABS conformity
+(§5.1.7, UN R13-H), initialisation information after 15 s above 10 km/h (§5.1.4.2) and
+periodic technical inspection (§5.6).
+
+---
+
+## 7. Validation scenario catalogue
+
+### 7.1 Euro NCAP ACC Car-to-Car (S4, v1.2, July 2026)
+
+All values below are taken from **S4 v1.2**; section numbers and pages refer to that version.
+v1.1 is no longer published and is not used. The Car-to-Motorcyclist (§2.2), Car-to-VRU,
+Road Features and Auto-Resume parts of the ACC chapter are out of scope for v2.
+
+General rules (S4 §2, pp. 13–15):
+- ACC set to the **closest following distance**; indicated ACC set speed = test speed.
+- ACC active before the lower of TTC = 10 s or 250 m relative longitudinal distance.
+- Only the ACC capability is assessed, where **deceleration ≤ 5 m/s², with a +10 % tolerance
+  over a 500 ms running average**. (v0.1 of this document said "acceleration ≥ −5 m/s²"
+  without the tolerance and averaging window.)
+- Test selection: the manufacturer predicts a colour per test speed; the laboratory tests the
+  highest "Green" speed, the highest "Orange" speed and one random speed (CCRs, CCRm); all
+  speeds are tested for Cut-in and Cut-out. Impact-speed tolerance ±2 km/h for the colour check.
+
+Scoring (S4 §2 and §2.1, pp. 13–17):
+- Colour bands, Car-to-Car: Green = full avoidance, Orange = speed reduction > 15 km/h,
+  Grey = speed reduction ≤ 15 km/h.
+- Per scenario and test speed: full avoidance by ACC = 1 point; impact-speed reduction
+  > 15 km/h by ACC before AEB intervenes = 0.5 point; otherwise 0.
+- Car-to-Car total 6 points: longitudinal 4 (CCRs straight 1, CCRs curve 1, CCRm 1, CCRb 1),
+  Cut-in 1, Cut-out 1. (ACC Performance total: 15 points.)
+
+| ID | Scenario | Ego (VUT) speed | Target speed | Notes | Source (S4 v1.2) | Verification |
+|---|---|---|---|---|---|---|
+| NCAP-CCRs | Stationary target, straight road, 50 % impact location | 60–130 km/h, 10 km/h steps | 0 | Needs stationary-target handling (ACC-F-041) | §2.1, §2.1.1, p. 16–17 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CCRs-C | Stationary target, **curved road** (first turn of the S-bend), GVT central in lane | 60–130 km/h, 10 km/h steps | 0 | **New in this catalogue** (present in v1.2). Needs curved road (ISO-T-04); automatic speed reduction before the bend allowed if always active | §2.1, §2.1.1, p. 16–17 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CCRm-20 | Moving target, straight, 50 % impact location | 60–130 km/h, 10 km/h steps | 20 km/h | | §2.1, §2.1.2, p. 16–17 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CCRm-60 | Moving target, straight, 50 % impact location | 70–130 km/h, 10 km/h steps | 60 km/h | | §2.1, §2.1.2, p. 16–17 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CCRb | Braking target, straight, 50 % impact location | 55 km/h | 50 km/h, then −4 m/s² | ACC at closest gap | §2.1, §2.1.3, p. 16–17 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CUTIN-1 | Cut-in, lane change ends at TTC = 0.00 s (GVT rear centre in the middle of the VUT lane) | 50 km/h | 10 km/h | Full lane change 3.5 m; lateral acceleration 0.5 m/s², change length 14.5 m, turning radius 15 m | §2.1.4, p. 18 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CUTIN-2 | Cut-in, lane change ends at TTC = 1.50 s | 120 km/h | 70 km/h | Full lane change 3.5 m; lateral acceleration 1.5 m/s², change length 60.0 m, turning radius 250 m | §2.1.4, p. 18 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CUTOUT-1 | Cut-out: lead (SOV) starts its lane change at TTC = 3.00 s to a stationary GVT, which is revealed | 70 km/h | lead 50 km/h, GVT 0 | SOV lane change 3.5 m: lateral acceleration 1.5 m/s², change length 44.0 m, radius 130 m; no indicator; path deviation ±0.2 m | §2.1.5, p. 18 | Automated scenario run (Stage 12), score per §2.1 |
+| NCAP-CUTOUT-2 | Cut-out at TTC = 3.00 s, stationary GVT revealed | 90 km/h | lead 70 km/h, GVT 0 | SOV lane change 3.5 m: lateral acceleration 1.5 m/s², change length 60.0 m, radius 250 m | §2.1.5, p. 18 | Automated scenario run (Stage 12), score per §2.1 |
+
+Note: the lane-change parameters were confirmed by the project owner against the S4 v1.2
+tables on p. 18 (2026-11-05): cut-in TTC 0.00 s → 0.5 m/s², 14.5 m, R 15 m; cut-in
+TTC 1.50 s → 1.5 m/s², 60.0 m, R 250 m; cut-out 70 km/h → 44.0 m, R 130 m; cut-out
+90 km/h → 60.0 m, R 250 m (lateral acceleration 1.5 m/s² for both cut-outs).
+
+Note: with a 3.5 m/s² ACC limit, high-speed CCRs cannot all be avoided by ACC alone;
+that is exactly where AEB (§6) takes over. The report shall show which scenarios ACC
+avoids alone and which need AEB.
+
+### 7.2 ISO 15622 test procedures (S1 §7)
+
+The ISO 15622 test procedures are in the paid part of the standard; the two free texts
+(S3, S4) do not resolve the open values below.
+
+| ID | Test | Status | Source | Verification |
+|---|---|---|---|---|
+| ISO-T-01 | Automatic "stop" capability (FSRA) | Phase B; a_stopping value [VERIFY] | S1 §7.3 | Automated scenario run (Stage 11+), pass/fail per S1 §7.3 |
+| ISO-T-02 | Target acquisition range | Needs radar model (§4) | S1 §7.4 [VERIFY clause] | Automated scenario run with radar model (Stage 11+) |
+| ISO-T-03 | Target discrimination (two vehicles, correct one followed) | Needs multi-lane world + radar model | S1 §7.5 [VERIFY clause], §6.2.3.3 | Automated scenario run in multi-lane world (Stage 12) |
+| ISO-T-04 | Curve capability | Needs a curved road in Webots; also needed by NCAP-CCRs-C | S1 §7 [VERIFY clause] | Automated scenario run on curved road (Stage 12) |
+
+### 7.3 v1 scenarios kept as regression tests
+
+S1–S7 from Stage 6 remain as regression tests, re-run with the v2 controller.
+Expected changes: lower peak decelerations (≤ 3.5 m/s²), longer transients, and in S7
+(cut-in) the FCW plus AEB take over instead of "CRITICAL".
+
+---
+
+## 8. Functional safety (ISO 26262-aligned – S5)
+
+### 8.1 Preliminary hazard list (rated in `docs/hara.md`, DRAFT)
+
+| ID | Malfunction | Example hazardous event |
+|---|---|---|
+| H-01 | Unintended acceleration | Ego accelerates into the lead vehicle |
+| H-02 | Unintended or excessive deceleration | Rear-end collision by the following vehicle |
+| H-03 | Insufficient deceleration (missing or late braking) | Collision with the lead vehicle |
+| H-04 | Unintended activation / failure to deactivate (brake override ignored) | Driver loses control authority |
+| H-05 | Wrong target selection | Brakes for an adjacent-lane car, or ignores the in-lane car |
+| H-06 | Loss of driver information (wrong state shown) | Driver over-relies on ACC |
+
+**ASIL:** each hazardous event is rated by Severity (S0–S3), Exposure (E0–E4) and
+Controllability (C0–C3); the ASIL comes from the table in ISO 26262-3. The ratings must be
+argued in the HARA document. Do **not** copy an ASIL from another project.
+
+### 8.2 Candidate safety goals (to be confirmed by the HARA)
+
+Updated in v0.2 to match the **HARA draft** (`docs/hara.md`, not yet reviewed): SG-01/SG-03
+confirmed, SG-02/SG-04 adjusted, SG-05/SG-06 new. ASILs are proposals until the HARA is
+validated.
+
+| ID | Safety goal | Safe state | Source | Verification |
+|---|---|---|---|---|
+| SG-01 | Avoid an acceleration request higher than the requested acceleration plus tolerance, and any acceleration request when no acceleration is required. (H-01, H-04; ASIL C proposed) | ACC OFF, acceleration request ramped to 0, driver informed | HARA draft (docs/hara.md) | Fault injection on the controller output + review of SM-02 / SM-03 |
+| SG-02 | Avoid a deceleration request beyond the ACC authority (ACC-F-020), and any deceleration request without a valid in-path target, unless AEB requests braking. (H-02, H-05a; ASIL B proposed) | ACC OFF with takeover request, deceleration ramped to 0 within the jerk limit | HARA draft (docs/hara.md) | Max-decel monitor in all scenarios + fault injection (false target) |
+| SG-03 | Ensure that a brake-pedal action always deactivates ACC (to STANDBY) and removes any ACC acceleration request. (H-04; ASIL C proposed) | ACC STANDBY | HARA draft (docs/hara.md) | Override tests in every ACC state + state-machine coverage |
+| SG-04 | Avoid displaying an ACC state, set speed, time gap or target status that differs from the actual one; inform the driver of every state change and failure. (H-06; ASIL C proposed) | Warning shown, ACC OFF | HARA draft (docs/hara.md) | HMI signal consistency check (display vs. internal state) in all scenarios + fault injection |
+| SG-05 | Ensure that ACC requests the deceleration needed to keep the desired clearance within its authority; when the needed deceleration exceeds the authority, issue a takeover request in time. (H-03, H-05b; ASIL C proposed) | Takeover request; ACC keeps braking at its maximum authority until the driver takes over | HARA draft (docs/hara.md) | Hard-braking lead scenarios (NCAP-CCRb, S2) + takeover-request timing check |
+| SG-06 | Ensure that the followed target is the closest in-path vehicle. (H-05; ASIL B proposed) | Takeover request, fall back to speed control without acceleration step | HARA draft (docs/hara.md) | Target discrimination test ISO-T-03 + cut-in / cut-out scenarios |
+
+### 8.3 Safety mechanisms (software level)
+
+Verification methods added in v0.2 (proposal, to be reviewed).
+
+| ID | Mechanism | Source | Verification |
+|---|---|---|---|
+| SM-01 | Input plausibility: range, rate and freshness checks on every input (timeout already exists in v1 at 0.5 s). | Design (SG-01..SG-05) | Fault injection: out-of-range, rate-violating and stale inputs; check detection and reaction |
+| SM-02 | Output limiter independent of the control law: acceleration, deceleration and jerk limits from §3.3. | Design (SG-01, SG-02) | Unit tests of the limiter with requests beyond the limits + limit monitor in all scenarios |
+| SM-03 | Degradation: on any failure → takeover request, ramp the request to 0 (no step), then ACC OFF. | Design (all SGs) | Fault injection: check takeover request, ramp (jerk ≤ limit) and final OFF state |
+| SM-04 | State-machine monitor: illegal transitions are impossible by design and tested. | Design (SG-03, SG-04) | Stateflow design review + transition coverage + negative tests (illegal transition requests) |
+| SM-05 | Alive counter / sequence check on the command interface (ROS 2 test bench, then AUTOSAR E2E in production). | Design (SG-01..SG-05) | Fault injection on the interface: frozen counter, skipped and repeated messages |
+
+### 8.4 Software process artefacts
+
+| Artefact | Tool (already installed) |
+|---|---|
+| Requirements with IDs and links to model elements and tests | Requirements Toolbox |
+| Model guideline checks (MAB, ISO 26262 checks) | Simulink Check (Model Advisor) |
+| Requirements-based test cases and test reports | Simulink Test |
+| Structural coverage at model and code level (decision coverage minimum; MC/DC as stretch target) | Simulink Coverage [VERIFY targets per ASIL in ISO 26262-6] |
+| Code generation | Embedded Coder |
+| Back-to-back testing model vs generated code (SIL) | Simulink Test + Embedded Coder |
+| Traceability matrix requirement → design → test → result | Requirements Toolbox report |
+
+---
+
+## 9. SOTIF and cybersecurity
+
+- **SOTIF (ISO 21448):** list the triggering conditions (sensor noise, dropout, cut-in,
+  cut-out, adjacent-lane target, curve, heavy braking lead) and cover each one with at
+  least one scenario in §7. Report residual risk qualitatively.
+- **Cybersecurity (ISO/SAE 21434):** out of scope for the simulation. The ROS 2 test bench
+  is not a vehicle network. Document this as a limitation; mention SROS2 (ROS 2 security)
+  for the test bench and AUTOSAR SecOC for production.
+
+---
+
+## 10. Software architecture and AUTOSAR (S8, S9)
+
+Verification methods added in v0.2 (proposal, to be reviewed).
+
+| ID | Requirement | Source | Verification |
+|---|---|---|---|
+| SW-001 | `acc_controller` shall be an AUTOSAR Classic Software Component with sender-receiver ports for every input and output of §2. | S8 | ARXML review (ports vs. §2 interface list) |
+| SW-002 | One periodic runnable at 20 ms (current controller rate). | S8, design | ARXML review + generated code inspection (runnable period) |
+| SW-003 | Generated C code: fixed-point or single precision justified; no dynamic memory; MISRA C:2012 checked (Embedded Coder MISRA settings + Model Advisor). | S9, S10 | Model Advisor report + MISRA check report + code inspection (no malloc) |
+| SW-004 | ARXML exported and versioned in Git. | S8 | Git review (ARXML committed and tagged with the release) |
+| SW-005 | The ROS 2 test bench calls the same model (MIL) and the same generated code (SIL), so results can be compared back-to-back. | Design | SIL back-to-back test report (MIL vs. SIL within tolerance) |
+
+---
+
+## 11. Not achievable in this project (documented limitations)
+
+- Certification / homologation by an accredited body.
+- ISO 26262 confirmation measures (independent reviews, audit, assessment) and safety case approval.
+- Tool qualification (ISO 26262-8).
+- Hardware: real ECU, real radar, HIL bench, vehicle and track tests.
+- Field validation (large-scale road driving) and production-line testing.
+
+---
+
+## 12. Roadmap and exit criteria
+
+| Stage | Content | Exit criterion |
+|---|---|---|
+| 8 | Requirements in Requirements Toolbox (this document), HARA, safety goals | Every requirement has an ID, a source and a verification method |
+| 9 | ACC v2 controller: state machine (Stateflow), driver inputs, ISO limits, jerk limiter, takeover request | All §3 requirements linked to model elements; v1 scenarios re-run; limits never exceeded |
+| 10 | AEB/FCW function and arbitration | AEB-001…008 verified in scenarios |
+| 11 | Radar model + longitudinal dynamics model | §4 and §5 implemented; regression scenarios still pass |
+| 12 | Euro NCAP ACC scenario catalogue (lane change / cut-in / cut-out in Webots) | §7.1 run automatically; results table produced |
+| 13 | AUTOSAR SWC, code generation, MISRA and guideline checks | Clean Model Advisor report; ARXML + C code in Git |
+| 14 | Verification: requirements-based tests, coverage, SIL back-to-back, traceability report | 100 % requirements covered by tests; coverage report; MIL = SIL within tolerance |

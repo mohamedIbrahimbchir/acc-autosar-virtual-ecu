@@ -7,6 +7,10 @@ codegen/
 # ROS Toolbox message <-> bus converters, regenerated on every compile
 +bus_conv_fcns/
 
+# Third-party standards: re-downloadable, see docs/standards/README.md
+docs/standards/*.pdf
+docs/standards/*.txt
+
 # Webots console redirect (always empty: the controller logs to *_bridge.txt)
 results/*_webots.txt
 
