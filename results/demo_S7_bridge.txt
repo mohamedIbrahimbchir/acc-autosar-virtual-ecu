@@ -1,0 +1,49 @@
+acc_bridge: 23-Oct-2026 01:33:15
+acc_bridge: scenario "Cut-in: lead 20 m/s appears 15 m ahead of ego at 25 m/s" from C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\scenarios\current.json
+acc_bridge: ROS 2 node /acc_bridge up (domain 0)
+acc_bridge: waiting for the ECU (/acc/status >= 0, max 180 s) ...
+acc_bridge: ECU ready after 0.2 s (status 2), starting scenario
+acc_bridge: started, dt = 0.020 s, T_END = 40 s, USE_ROS = 1
+t=  1.0 s  v_lead= 20.00  v_ego= 21.51 m/s  d=  11.38 m  a_cmd=-6.00  status=2
+t=  2.0 s  v_lead= 20.00  v_ego= 15.83 m/s  d=  12.72 m  a_cmd=-6.00  status=2
+t=  3.0 s  v_lead= 20.00  v_ego= 11.85 m/s  d=  19.49 m  a_cmd= 2.50  status=1
+t=  4.0 s  v_lead= 20.00  v_ego= 13.20 m/s  d=  27.13 m  a_cmd= 2.50  status=1
+t=  5.0 s  v_lead= 20.00  v_ego= 15.56 m/s  d=  32.75 m  a_cmd= 2.50  status=1
+t=  6.0 s  v_lead= 20.00  v_ego= 17.78 m/s  d=  36.00 m  a_cmd= 1.21  status=1
+t=  7.0 s  v_lead= 20.00  v_ego= 18.97 m/s  d=  37.52 m  a_cmd= 0.34  status=1
+t=  8.0 s  v_lead= 20.00  v_ego= 19.37 m/s  d=  38.31 m  a_cmd= 0.07  status=1
+t=  9.0 s  v_lead= 20.00  v_ego= 19.49 m/s  d=  38.87 m  a_cmd= 0.07  status=1
+t= 10.0 s  v_lead= 20.00  v_ego= 19.56 m/s  d=  39.35 m  a_cmd= 0.09  status=1
+t= 11.0 s  v_lead= 20.00  v_ego= 19.65 m/s  d=  39.74 m  a_cmd= 0.08  status=1
+t= 12.0 s  v_lead= 20.00  v_ego= 19.73 m/s  d=  40.05 m  a_cmd= 0.07  status=1
+t= 13.0 s  v_lead= 20.00  v_ego= 19.80 m/s  d=  40.28 m  a_cmd= 0.05  status=1
+t= 14.0 s  v_lead= 20.00  v_ego= 19.85 m/s  d=  40.46 m  a_cmd= 0.04  status=1
+t= 15.0 s  v_lead= 20.00  v_ego= 19.89 m/s  d=  40.59 m  a_cmd= 0.03  status=1
+t= 16.0 s  v_lead= 20.00  v_ego= 19.91 m/s  d=  40.69 m  a_cmd= 0.02  status=1
+t= 17.0 s  v_lead= 20.00  v_ego= 19.93 m/s  d=  40.76 m  a_cmd= 0.02  status=1
+t= 18.0 s  v_lead= 20.00  v_ego= 19.95 m/s  d=  40.82 m  a_cmd= 0.01  status=1
+t= 19.0 s  v_lead= 20.00  v_ego= 19.96 m/s  d=  40.86 m  a_cmd= 0.01  status=1
+t= 20.0 s  v_lead= 20.00  v_ego= 19.97 m/s  d=  40.90 m  a_cmd= 0.01  status=1
+t= 21.0 s  v_lead= 20.00  v_ego= 19.98 m/s  d=  40.92 m  a_cmd= 0.01  status=1
+t= 22.0 s  v_lead= 20.00  v_ego= 19.98 m/s  d=  40.94 m  a_cmd= 0.00  status=1
+t= 23.0 s  v_lead= 20.00  v_ego= 19.99 m/s  d=  40.95 m  a_cmd= 0.00  status=1
+t= 24.0 s  v_lead= 20.00  v_ego= 19.99 m/s  d=  40.97 m  a_cmd= 0.00  status=1
+t= 25.0 s  v_lead= 20.00  v_ego= 19.99 m/s  d=  40.97 m  a_cmd= 0.00  status=1
+t= 26.0 s  v_lead= 20.00  v_ego= 19.99 m/s  d=  40.98 m  a_cmd= 0.00  status=1
+t= 27.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  40.98 m  a_cmd= 0.00  status=1
+t= 28.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  40.99 m  a_cmd= 0.00  status=1
+t= 29.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  40.99 m  a_cmd= 0.00  status=1
+t= 30.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  40.99 m  a_cmd= 0.00  status=1
+t= 31.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  40.99 m  a_cmd= 0.00  status=1
+t= 32.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 33.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 34.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 35.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 36.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 37.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 38.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 39.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+t= 40.0 s  v_lead= 20.00  v_ego= 20.00 m/s  d=  41.00 m  a_cmd= 0.00  status=1
+acc_bridge: log written to C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\demo_S7.csv
+acc_bridge: ROS 2 node /acc_bridge shut down
+plot_acc_log: saved C:\Users\Zynix\Documents\acc_project\controllers\acc_bridge\..\..\results\demo_S7.png
