@@ -1,0 +1,17 @@
+id,description,collision_expected,collision,min_distance_m,max_decel_mps2,decel_limit_ok,max_accel_mps2,accel_limit_ok,max_jerk_ratio,jerk_limit_ok,tor_needed_s,tor_raised_s,tor_misses,fault_injection,sm02_interventions,sm02_ok,states_visited,transitions,extra_check,pass
+S1,"Constant lead 20 m/s, v_set 25",0,0,41.0000009681551,1.60075847955232,1,0,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+S2,"Lead brakes 25 -> 5 m/s at -5 m/s^2",0,0,11.6329944948203,4.51212014389151,1,0,1,1,1,24.34,29.1,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+S3,"Lead accelerates 20 -> 30 m/s, v_set 25",0,0,40.9999999999977,3.31823457599967e-13,1,0.961677386241647,1,0.239999999999987,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9 10,"-",1
+S4,"Approaching slower car: lead 15 m/s, 200 m ahead, ego 25",0,0,32.0000795500839,1.99718427459321,1,0,1,0.799999999999947,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+S5,"Set-speed change 25 -> 18 -> 28, no lead in range",0,0,1000,2.55,1,2,1,1,1,0,0,0,0,0,1,0 1 2,1 3 7,"-",1
+S6_10,"S1 with t_gap = 1.0 s",0,0,25.0000000004056,1.09465171740842,1,0.0709598670373879,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9 10,"-",1
+S6_18,"S1 with t_gap = 1.8 s",0,0,41.0000009681551,1.60075847955232,1,0,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+S6_25,"S1 with t_gap = 2.5 s (t_gap 2.5 s -> 2.2 s, v2 set)",0,0,49.0000013142346,3.2314454752683,1,0.139637124075846,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+S7,"Cut-in: lead 20 m/s appears 15 m ahead of ego at 25 m/s",0,0,5.61085828544694,3.80731220316978,1,1.91396788810964,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"-",1
+T1,"Activation, SET/+/-/CANCEL/RESUME, gap, main switch",0,0,1000,0.073010251836412,1,1.06887417884781,1,0.891175522485895,1,0,0,0,0,0,1,0 1 2,1 2 3 4 6 7,"state sequence / v_set 90->100->95 km/h / gap 1.8->2.2->1.0: PASS",1
+T2,"LSRA: SET below v_low inhibited, accepted above",0,0,1000,0.0523844785357511,1,0,1,0.554018573266006,1,0,0,0,0,0,1,0 1 2,1 3 7,"SET at 6.0 m/s inhibited, SET at 20.9 m/s accepted: PASS",1
+T3,"Brake override (braking and accelerating ACC), RESUME",0,0,43.2409318639505,1.60075847955232,1,1.48935379624891,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 4 5 7 9 10,"brake -> STANDBY next step, no positive request (max 0.00): PASS",1
+T4,"Accelerator override: no ACC braking while pressed",0,0,10.8124987212023,4.0190613261023,1,1.12203846820184,1,1,1,0,0,0,0,0,1,0 1 2 3,1 3 7 9,"accel pedal: ACTIVE, min a_req 0.00 (>= 0 after 0.5 s): PASS",1
+T5,"SM-01 faults while ACTIVE (range, freshness)",0,0,40.5902379334553,1.60075847955232,1,0.0292285237876484,1,1,1,0,5.92,0,1,0,1,0 1 2 3,1 2 3 8 9,"range and stale faults -> OFF + TOR, re-activation: PASS",1
+T6,"Lead brakes -8 m/s^2 to stop, driver reacts to TOR after 1.0 s",0,0,14.206123880705,3.05,1,0,1,1,1,0,2,0,0,0,1,0 1 2 3,1 2 3 5 9,"TOR at 5.22 s, driver brakes at 6.22 s: PASS",1
+T7,"Lead brakes -8 m/s^2 to stop, driver passive (no AEB yet)",1,1,-156.411053525928,4.10167317988574,1,0,1,1,1,2.18,19.8,0,0,0,1,0 1 2 3,1 3 8 9,"TOR at 5.22 s; collision expected without driver / AEB (Stage 10): PASS",1
