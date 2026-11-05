@@ -1,0 +1,23 @@
+element,expected,actual,result
+block: Input_Check,AEB-009,AEB-009,OK
+block: Threat_Assessment,AEB-002 AEB-005 AEB-007 AEB-011,AEB-002 AEB-005 AEB-007 AEB-011,OK
+block: Speed_Range,AEB-004,AEB-004,OK
+block: Driver_Interrupt,AEB-006,AEB-006,OK
+block: Deactivation,AEB-001,AEB-001,OK
+block: Brake_Demand,AEB-003,AEB-003,OK
+block: Warning_Outputs,AEB-001 AEB-002 AEB-009,AEB-001 AEB-002 AEB-009,OK
+state: OPERATIONAL,AEB-001,AEB-001,OK
+state: FCW,AEB-002,AEB-002,OK
+state: PARTIAL,AEB-003,AEB-003,OK
+state: FULL,AEB-003,AEB-003,OK
+state: INTERRUPTED,AEB-006,AEB-006,OK
+state: FAULT,AEB-009,AEB-009,OK
+state: DEACTIVATED,AEB-001,AEB-001,OK
+transition: trans_id = 1;,AEB-002,AEB-002,OK
+transition: trans_id = 2;,AEB-002 AEB-003,AEB-002 AEB-003,OK
+transition: trans_id = 4;,AEB-002 AEB-003,AEB-002 AEB-003,OK
+transition: trans_id = 8;,AEB-006,AEB-006,OK
+transition: trans_id = 9;,AEB-006,AEB-006,OK
+transition: trans_id = 11;,AEB-009,AEB-009,OK
+transition: trans_id = 13;,AEB-001,AEB-001,OK
+all links of the model,28 links,28 links,OK

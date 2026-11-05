@@ -7,6 +7,8 @@ Document ID: ACC-REQ-002 · Version 0.2 (draft) · Status: baseline for Stages 8
 |---|---|---|
 | 0.1 | 2026-10 | Initial baseline (student) |
 | 0.2 | 2026-11-05 | Stage 8: §6 and §7 checked against the official UN R152 and Euro NCAP v1.2 texts (exact clauses, [VERIFY] resolved where possible); verification method added to every requirement; Euro NCAP reference moved to v1.2 |
+| 0.7 | 2026-11-05 | Stage 10: AEB-007 argument for the S2 activation (not a false activation), C1 robustness risk flagged for Stage 11, C-01 status "partly verified (MIL)" |
+| 0.6 | 2026-11-05 | AEB-011 added (close-following FCW criterion, project decision derived from AEB-010) |
 | 0.5 | 2026-11-05 | AEB-010 added: Stage 10 acceptance criterion on the S7 cut-in (FCW before time gap < 0.5 s, no collision, no AEB false activation) |
 | 0.4 | 2026-11-05 | §8.2 aligned with the reviewed HARA v1.0 (conditionally approved): SG ASILs final, approval conditions C-01..C-03 referenced, C-01 linked to ACC-V-004 |
 | 0.3 | 2026-11-05 | HARA v0.2 review: hazard list §8.1 split into malfunction (HARA) and functional insufficiency (`docs/sotif.md`); safety goals §8.2 updated (SG-04 ASIL, SG-05 / SG-06 rewritten); ACC-V-004 added (brake arbitration limit, external measure of H-02); cut-in / cut-out layout confirmed |
@@ -181,7 +183,31 @@ targets in the simulation).
 | AEB-007 | False reactions shall be minimised: collision warnings minimised and no emergency braking where there is no risk of an imminent collision. Assessment scenarios: (1) left/right turn at an intersection, (2) left/right turn of a forward vehicle, (3) curved road with guard pipes and a stationary object, (4) lane change due to road construction. | S3 §5.1.6, Annex 3 Appendix 2 (scenarios 1–4) | Cut-out / adjacent-lane scenarios + the Annex 3 App. 2 scenarios that can be built in Webots (3, 4) |
 | AEB-008 | Arbitration: when AEB requests braking, its request overrides the ACC request (minimum of the two accelerations). | Design | Combined scenarios |
 | AEB-009 | A failure warning (constant yellow optical signal) shall be given when a failure prevents the AEB requirements from being met, including non-electrical failures such as sensor blindness or misalignment. | S3 §5.1.4.1, §5.1.4.1.2, §5.5.4 | Fault injection test (S3 §6.8) |
+| AEB-011 | Close-following FCW criterion: in addition to the time-to-collision criterion of AEB-002, the FCW shall be issued when the time gap d / v_ego drops below 0.6 s while the ego is closing in on the in-path target (closing speed > 0.5 m/s), at ego speeds of 10 km/h or more. No FCW shall be issued in steady following at a time gap of 1.0 s (the shortest selectable ACC gap) or more. | Project decision derived from AEB-010 | Stage 10: S7 (FCW before time gap < 0.5 s), steady following at 1.0 s gap with ACC on and off (no FCW), S6 with t_gap 1.0 s (no FCW) |
 | AEB-010 | **Stage 10 acceptance criterion, S7 cut-in** (lead at 20 m/s appears 15 m ahead of the ego at 25 m/s, ACC v2 + FCW/AEB active): (a) the FCW is issued before the time gap d / v_ego drops below 0.5 s; (b) no collision; (c) AEB emergency braking does not trigger if ACC alone avoids the collision (no false activation). Context: in Stage 9 ACC v2 alone avoids the collision in S7 with a minimum distance of 5.6 m (time gap below 0.5 s), without takeover request. | Project decision (Stage 9 review); SOTIF TC-04 (`docs/sotif.md`); S3 §5.2.1.1 (FCW before braking), §5.1.6 (false reaction avoidance) | Stage 10: S7 run with ACC v2 + FCW/AEB, logged FCW time vs. time-gap trace, collision check, AEB braking flag = 0 if the ACC-only run of S7 has no collision |
+
+**AEB-007 and the S2 activation (Stage 10 decision).** In S2 (lead braking at −5 m/s², above
+the 3.5 m/s² ACC authority) AEB issues the FCW and partial braking although ACC alone avoids the
+collision in that run. This is **not a false activation** under AEB-007:
+1. AEB-007 / R152 §5.1.6 require avoiding braking "where there is no risk of an imminent
+   collision". At the trigger point the risk is real: under the worst-case prediction used by
+   AEB (the braking lead continues to a standstill), the deceleration already applied is not
+   enough to stop behind it. AEB cannot know that the lead will stop braking at 5 m/s.
+2. The R152 false-reaction scenarios (Annex 3 Appendix 2: turning at an intersection, a forward
+   vehicle turning, curve with guard pipes and a stationary object, lane change at road
+   works) are all **no-risk situations** — targets that leave or are not in the ego path. Their
+   counterparts in Stage 10 (F1 target leaves the lane, F2 adjacent-lane car, F3 steady
+   following at 1.0 s) give no FCW and no braking.
+3. AEB stays independent of ACC: it does not use the ACC request to hold back (HARA A-04,
+   common-cause argument: an ACC fault must not also suppress AEB). See `docs/sotif.md` §2.1 (TC-01).
+
+**Robustness risk (re-check in Stage 11).** C1 (car at 10 m/s cuts in 15 m ahead of the ego at
+25 m/s, unanticipated, FULL braking at once) is mitigated to a relative impact speed of
+29.3 km/h against the 30 km/h value of the R152 table at the next listed relative speed
+(55 km/h): only **0.7 km/h margin**. With the Stage 11 brake model (build-up time, real
+deceleration below 9 m/s²) this case may exceed the value; re-run C1 in Stage 11 and adjust the
+full-braking demand / trigger if needed. (C1 is outside the R152 test conditions, which start at
+TTC ≥ 4 s; it is kept as a robustness check.)
 
 Out of the R152 car-to-car requirements, the following are **not modelled** in the simulation and
 are listed for completeness: electromagnetic compatibility (§5.1.2, UN R10), electronic
@@ -282,7 +308,10 @@ argued in the HARA document. Do **not** copy an ASIL from another project.
 
 Matches the **reviewed HARA v1.0** (`docs/hara.md`, reviewed 2026-11-05, conditionally
 approved). ASILs are final, subject to the open approval conditions of `docs/hara.md` §6.2:
-**C-01** A-07 brake-arbitration limit confirmed (ACC-V-004, Stage 11; otherwise SG-02 → ASIL C),
+**C-01** A-07 brake-arbitration limit confirmed (ACC-V-004, Stage 11; otherwise SG-02 → ASIL C)
+— status **partly verified (MIL, Stage 10)**: test V1, ACC request forced to −9 m/s² → arbitration
+output and achieved deceleration ≥ −5 m/s²; AEB requests of −9 m/s² pass unlimited (R152 tests).
+Stays open until the Stage 11 brake model confirms the achieved deceleration,
 **C-02** severity thresholds checked against ISO 26262-3 Annex B, **C-03** FTTI defined per
 safety goal (functional safety concept, after Stage 11).
 

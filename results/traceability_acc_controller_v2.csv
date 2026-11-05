@@ -1,5 +1,5 @@
 element,expected,actual,result
-block: HMI_Inputs,ACC-F-001,ACC-F-032,FAIL: Ids differ
+block: HMI_Inputs,ACC-F-032,ACC-F-032,OK
 block: HMI_Inputs/gap_selector,ACC-F-011 ACC-F-012 ACC-F-032,ACC-F-011 ACC-F-012 ACC-F-032,OK
 block: SM01_InputPlausibility,SM-01,SM-01,OK
 block: LSRA_VLow,ACC-F-005,ACC-F-005,OK

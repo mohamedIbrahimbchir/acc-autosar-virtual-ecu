@@ -1,0 +1,3 @@
+element,expected,actual,result
+block: Brake_Arbitration,ACC-V-004 AEB-008,ACC-V-004 AEB-008,OK
+all links of the model,2 links,2 links,OK

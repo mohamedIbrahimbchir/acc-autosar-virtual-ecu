@@ -44,11 +44,27 @@ scenarios S1–S7 (`tests/stage6_scenarios.m`). "Planned" = scenario defined, no
 | TC-08 | Stationary object or very slow object not tracked as moving before | Outside the ISO 15622 scope (ACC-F-040) | Missing braking | ACC-F-040, ACC-F-041 | NCAP-CCRs, NCAP-CUTOUT-1/2 | Driver informed of the limit (owner's manual / report); AEB covers the hazard |
 | TC-09 | Target closer than the radar near zone d0 (e.g. stop-and-go, cut-in at very short distance) | No measurement in the near zone | Missing braking or wrong restart | ACC-S-003, ACC-F-006 | Stop & go, ISO-T-01 (planned, Stage 11+) | No automatic restart without a confirmed target state; HOLD kept |
 
+### 2.1 TC-01 observed in Stage 10 (MIL): S2, lead braking above the ACC authority
+
+Scenario S2 (lead at 25 m/s brakes at −5 m/s² to 5 m/s, ACC v2 following at 1.8 s): the lead
+deceleration (5 m/s²) exceeds the ACC authority at that speed (3.5 m/s²). AEB predicts the
+worst case "lead brakes to a standstill"; with that prediction the deceleration applied by ACC
+is not enough (about 77 m of stopping distance needed for about 71 m available at t ≈ 21.7 s),
+so AEB issues the FCW and applies **partial braking (−5 m/s²)** at a TTC of about 6.5 s. The
+lead actually stops braking at 5 m/s; ACC alone would have avoided the collision in this run
+(Stage 9: minimum distance 11.6 m), but AEB cannot know the lead's final speed.
+
+Decision (project owner, Stage 10): this is the intended behaviour for TC-01 — **AEB covers the
+insufficiency of the ACC authority** when the lead brakes harder than ACC can. Accepted in S2:
+FCW and partial braking, no full braking, no collision. AEB uses no ACC signal to suppress this
+(independence from ACC, HARA A-04: an ACC fault must not be able to suppress AEB). Why it is not
+a false activation: see AEB-007 in `docs/requirements_v2.md` §6.
+
 ## 3. Residual risk (qualitative, to be completed)
 
 | ID | Residual risk after measures | Measures | Assessment (proposal) |
 |---|---|---|---|
-| TC-01 / TC-02 | Collision if the driver ignores the takeover request and AEB cannot fully avoid | Takeover request, separate AEB | Acceptable for an SAE level 1 function if the takeover timing criterion of TC-02 is met (to be shown in Stage 10/12) |
+| TC-01 / TC-02 | Collision if the driver ignores the takeover request and AEB cannot fully avoid | Takeover request, separate AEB (partial braking also when ACC is braking but its authority is insufficient, §2.1) | Acceptable for an SAE level 1 function if the takeover timing criterion of TC-02 is met (to be shown in Stage 12). Stage 10 MIL: S2 and T7 without collision |
 | TC-03 to TC-06 | Wrong target in rare geometries not covered by the scenario catalogue | Scenario catalogue §7, target discrimination test | To be assessed after Stage 12 results |
 | TC-07 | Degraded comfort, possible short loss of target | Plausibility checks (SM-01), hold-and-ramp (ACC-S-004) | To be assessed after Stage 11 results |
 | TC-08 / TC-09 | Missing reaction to stationary objects / near objects | Driver information, AEB | Acceptable if documented to the driver (ACC-F-040) |

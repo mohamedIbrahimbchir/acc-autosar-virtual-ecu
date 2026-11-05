@@ -9,6 +9,8 @@ function ok = check_traceability(map_fcn)
 %
 %   check_traceability                  % acc_controller_v2 (acc2_trace_map)
 %   check_traceability(@acc2_trace_map)
+%   check_traceability(@aeb_trace_map)  % aeb_controller
+%   check_traceability(@aeb_harness_trace_map)   % brake arbitration in acc_aeb_harness
 % Called at the end of every stage test script (stage 9 onwards).
 
 if nargin < 1
@@ -20,10 +22,15 @@ addpath(sl_dir);
 M = map_fcn();
 mdl = M.model;
 
-rs = slreq.load(fullfile(sl_dir, 'acc_requirements.slreqx'));
+rs = slreq.load(fullfile(sl_dir, 'acc_requirements.slreqx')); %#ok<NASGU>
 load_system(fullfile(sl_dir, [mdl '.slx']));
-ch = find(sfroot, '-isa', 'Stateflow.Chart', 'Path', [mdl '/' M.chart]);
-all_t = find(ch, '-isa', 'Stateflow.Transition');
+if isempty(M.chart)
+  ch = [];
+  all_t = [];
+else
+  ch = find(sfroot, '-isa', 'Stateflow.Chart', 'Path', [mdl '/' M.chart]);
+  all_t = find(ch, '-isa', 'Stateflow.Transition');
+end
 
 rows = {};
 n_expected = 0;
