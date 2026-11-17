@@ -1,0 +1,6 @@
+element,expected,actual,result
+block: ESC_Brake_Arbitration,ACC-V-002 ACC-V-004 AEB-008,ACC-V-002 ACC-V-004 AEB-008,OK
+block: Powertrain,ACC-V-001,ACC-V-001,OK
+block: Brake_System,ACC-V-001,ACC-V-001,OK
+block: Longitudinal_Dynamics,ACC-V-001 ACC-V-003,ACC-V-001 ACC-V-003,OK
+all links of the model,7 links,7 links,OK

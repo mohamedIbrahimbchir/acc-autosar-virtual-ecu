@@ -1,4 +1,4 @@
-function stage10_run(ids)
+function stage10_run(ids, out_sub)
 % STAGE10_RUN  MIL tests of FCW / AEB (aeb_controller) with ACC v2 (acc_aeb_harness).
 %   1. Unit tests: aeb_threat, aeb_input_check, aeb_deactivation, chart FCW time
 %   2. UN R152 car-to-car points (M1, §5.2.1.4 table, §6.4 / §6.5): ACC off, driver
@@ -16,12 +16,19 @@ function stage10_run(ids)
 %   stage10_run({'R_42'})  only the listed scenario ids (unit tests always run)
 % Usage:  matlab -batch "addpath('tests'); stage10_run"
 
+%   stage10_run({}, 'stage11a')  all tests, results in results/stage11a/ (regression runs)
+% Plant: base variable PLANT_MODEL (1 KINEMATIC, 2 DYNAMIC); DYNAMIC if not set.
 if nargin < 1
   ids = {};
 end
+if nargin < 2
+  out_sub = '';
+end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root, 'simulink'), fullfile(root, 'tests'));
-res_dir = fullfile(root, 'results');
+res_dir = fullfile(root, 'results', out_sub);
+if ~exist(res_dir, 'dir'), mkdir(res_dir); end
+set_plant_defaults();
 fig_dir = fullfile(res_dir, 'figures');
 if ~exist(fig_dir, 'dir'), mkdir(fig_dir); end
 P = aeb_params();
@@ -86,7 +93,7 @@ end
 % --- 5. Traceability ----------------------------------------------------------------
 check_traceability(@acc2_trace_map);
 check_traceability(@aeb_trace_map);
-check_traceability(@aeb_harness_trace_map);
+check_traceability(@vehicle_trace_map);
 end
 
 % =========================================================================

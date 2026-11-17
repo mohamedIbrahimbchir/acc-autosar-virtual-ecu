@@ -1,0 +1,3 @@
+controller,min_distance_m,max_decel_mps2,max_jerk_mps3,time_critical_s,time_takeover_request_s
+"v1 (Stage 6 law, CRITICAL -6 m/s^2)",10.9863860205913,6,356.55050286017,2.44,NaN
+"v2 (ISO limits, no CRITICAL)",6.42703932936608,3.79738472814227,100,NaN,0

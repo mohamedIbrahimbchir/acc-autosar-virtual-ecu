@@ -1,4 +1,4 @@
-function build_aeb()
+function build_aeb(part)
 % BUILD_AEB  Build the Stage 10 models by script (acc_controller_v2 is not touched).
 %
 %   simulink/aeb_controller.slx  FCW + AEB, separate function (AEB-001..AEB-011, UN R152)
@@ -11,29 +11,39 @@ function build_aeb()
 %     unit-tested by tests/stage10_run.m); parameters aeb_params.m.
 %
 %   simulink/acc_aeb_harness.slx  MIL harness: acc_controller_v2 + aeb_controller +
-%     Brake_Arbitration (vehicle side: final request = min(ACC limited to >= -5 m/s^2,
-%     AEB unlimited, driver brake), ACC-V-004 / AEB-008) + lateral target position
-%     (in-path flag) + driver model + plant (lag 0.5 s, a in [-9, 3]).
+%     plant variant (slb_add_plant_variant: KINEMATIC = v1 lag 0.5 s, DYNAMIC =
+%     vehicle_model.slx; both contain the ESC arbitration of esc_arbitration.m:
+%     ACC >= -5 m/s^2, AEB unlimited, driver brake, ACC-V-004 / AEB-008) + lateral
+%     target position (in-path flag) + driver model.
 %     Workspace: drv (N x 16, see tests/drv_inputs.m), lead_profile [t v], lead_lat
 %     [t y] (lateral offset of the target from the ego lane centre, m), v_ego0, d0,
 %     drv_react, brake_decel, accel_drv, drv_mode (0 none, 1 kick-down + lane change
 %     after FCW, 2 indicator + lane change after AEB braking starts, 3 driver brakes
-%     when AEB brakes), drv_brake_on_aeb (m/s^2). Logs aeblog (28 signals).
+%     when AEB brakes), drv_brake_on_aeb (m/s^2), slope_profile [t rad], PLANT_MODEL.
+%     Logs aeblog (28 signals).
 %
-%   Requirement links from aeb_trace_map.m and aeb_harness_trace_map.m.
+%   Requirement links from aeb_trace_map.m (the arbitration links are in
+%   vehicle_trace_map.m since Stage 11a).
 %
-% Usage:  matlab -batch "cd simulink; build_aeb"
+% Usage:  matlab -batch "cd simulink; build_aeb"            controller + harness + links
+%         matlab -batch "cd simulink; build_aeb('harness')"  harness only (controller untouched)
 
+if nargin < 1
+  part = 'all';
+end
 here = fileparts(mfilename('fullpath'));
 addpath(here);
-build_requirements();                 % in place: adds AEB-011, keeps internal IDs
-slreq.clear();
-build_controller(here);
+if strcmp(part, 'all')
+  build_requirements();               % in place, keeps internal IDs
+  slreq.clear();
+  build_controller(here);
+end
 build_harness(here);
-link_from_map(here, aeb_trace_map());
-link_from_map(here, aeb_harness_trace_map());
-export_chart_image(here);
-fprintf('build_aeb: done\n');
+if strcmp(part, 'all')
+  link_from_map(here, aeb_trace_map());
+  export_chart_image(here);
+end
+fprintf('build_aeb (%s): done\n', part);
 end
 
 % =========================================================================
@@ -279,7 +289,9 @@ set_param(mdl, 'InitFcn', sprintf([ ...
   'if ~exist(''brake_decel'', ''var''), brake_decel = -3; end\n' ...
   'if ~exist(''accel_drv'', ''var''), accel_drv = 1.5; end\n' ...
   'if ~exist(''drv_mode'', ''var''), drv_mode = 0; end\n' ...
-  'if ~exist(''drv_brake_on_aeb'', ''var''), drv_brake_on_aeb = -3; end\n']));
+  'if ~exist(''drv_brake_on_aeb'', ''var''), drv_brake_on_aeb = -3; end\n' ...
+  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n']));
+set_param(mdl, 'PreLoadFcn', 'if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end');
 dt = num2str(P.DT);
 
 add_block('simulink/Sources/From Workspace', [mdl '/driver_inputs'], 'VariableName', 'drv', ...
@@ -356,39 +368,11 @@ add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
   }, newline));
 set_param_scope([mdl '/driver_model'], {'drv_react', 'brake_decel', 'accel_drv', 'drv_mode', 'drv_brake_on_aeb'});
 
-% Brake arbitration (vehicle side, other item): AEB-008, ACC-V-004
-s = new_subsystem(mdl, 'Brake_Arbitration', [1300, 480, 1460, 640], ...
-  {'a_acc', 'a_aeb', 'brake_pedal', 'accel_pedal', 'a_brake', 'a_accel', 'acc_force'}, {'a_cmd', 'a_acc_used'});
-add_mfun([s '/arbitration'], [180, 60, 360, 300], strjoin({
-  'function [a_cmd, a_acc_used] = arbitration(a_acc, a_aeb, brake_pedal, accel_pedal, a_brake, a_accel, acc_force)'
-  '% Final request = min(ACC limited to the ACC authority, AEB unlimited, driver brake).'
-  '% ACC-V-004: ACC deceleration requests limited to >= -5 m/s^2 whatever ACC asks.'
-  '% AEB-008: AEB request overrides ACC (minimum). Driver braking takes over via min()'
-  '% and does not cancel AEB; the accelerator only acts while AEB is not braking.'
-  '% acc_force: test input, ACC output replaced by -9 m/s^2 (simulated ACC fault).'
-  'if acc_force > 0.5'
-  '  a_acc = -9;'
-  'end'
-  'a_acc_used = max(a_acc, -5);'
-  'a_cmd = min(a_acc_used, a_aeb);'
-  'if brake_pedal > 0.5'
-  '  a_cmd = min(a_cmd, a_brake);'
-  'elseif accel_pedal > 0.5 && a_aeb >= 0'
-  '  a_cmd = max(a_cmd, a_accel);'
-  'end'
-  }, newline));
-wire_in(s, {'a_acc', 'a_aeb', 'brake_pedal', 'accel_pedal', 'a_brake', 'a_accel', 'acc_force'}, 'arbitration');
-link(s, 'arbitration/1', 'a_cmd/1');  link(s, 'arbitration/2', 'a_acc_used/1');
-
-% Plant (same as v1 / Stage 9)
-add_block('simulink/Discontinuities/Saturation', [mdl '/plant_sat'], 'UpperLimit', '3', 'LowerLimit', '-9', ...
-          'Position', [1520, 520, 1560, 560]);
-add_block('simulink/Math Operations/Sum', [mdl '/lag_sum'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
-          'Position', [1600, 515, 1630, 565]);
-add_block('simulink/Math Operations/Gain', [mdl '/inv_tau'], 'Gain', '1/0.5', 'Position', [1660, 520, 1700, 560]);
-add_dti(mdl, 'Int_a', [1740, 520, 1780, 560], '0', '3', '-9');
-add_dti(mdl, 'Int_v', [1820, 520, 1860, 560], 'v_ego0', 'inf', '0');
-add_dti(mdl, 'Int_x', [1900, 520, 1940, 560], '0', '', '');
+% Plant: KINEMATIC / DYNAMIC variant, ESC arbitration inside (ACC-V-004, AEB-008)
+slb_add_plant_variant(mdl, 'Plant', [1300, 480, 1480, 720]);
+add_block('simulink/Sources/From Workspace', [mdl '/slope'], 'VariableName', 'slope_profile', ...
+          'SampleTime', dt, 'Interpolate', 'on', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [1150, 690, 1230, 720]);
 add_dti(mdl, 'Int_xl', [160, 900, 200, 940], 'd0', '', '');
 add_block('simulink/Math Operations/Sum', [mdl '/dist'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
           'Position', [230, 890, 260, 950]);
@@ -415,8 +399,8 @@ add_block('simulink/Sinks/To Workspace', [mdl '/aeblog'], 'VariableName', 'aeblo
 L = @(a, b) link(mdl, a, b);
 L('driver_inputs/1', 'drv_demux/1');
 L('lead_speed/1', 'Int_xl/1');
-L('Int_xl/1', 'dist/1');  L('Int_x/1', 'dist/2');
-L('Int_v/1', 'sensor_and_faults/1');
+L('Int_xl/1', 'dist/1');  L('Plant/2', 'dist/2');
+L('Plant/1', 'sensor_and_faults/1');
 L('lead_speed/1', 'sensor_and_faults/2');
 L('dist/1', 'sensor_and_faults/3');
 L('drv_demux/10', 'sensor_and_faults/4');
@@ -456,29 +440,25 @@ L('drv_demux/9', 'driver_model/5');
 L('drv_demux/11', 'driver_model/6');
 L('drv_demux/12', 'driver_model/7');
 
-% Arbitration -> plant
-L('ACC_ECU_v2/1', 'Brake_Arbitration/1');
-L('AEB_ECU/1', 'Brake_Arbitration/2');
-L('driver_model/1', 'Brake_Arbitration/3');
-L('driver_model/2', 'Brake_Arbitration/4');
-L('driver_model/3', 'Brake_Arbitration/5');
-L('driver_model/4', 'Brake_Arbitration/6');
-L('drv_demux/15', 'Brake_Arbitration/7');
-L('Brake_Arbitration/1', 'plant_sat/1');
-L('plant_sat/1', 'lag_sum/1');  L('Int_a/1', 'lag_sum/2');
-L('lag_sum/1', 'inv_tau/1');    L('inv_tau/1', 'Int_a/1');
-L('Int_a/1', 'Int_v/1');        L('Int_v/1', 'Int_x/1');
+% Plant: a_acc a_aeb brake_pedal accel_pedal a_brake a_accel acc_force slope
+L('ACC_ECU_v2/1', 'Plant/1');
+L('AEB_ECU/1', 'Plant/2');
+for i = 1:4
+  L(sprintf('driver_model/%d', i), sprintf('Plant/%d', i + 2));
+end
+L('drv_demux/15', 'Plant/7');
+L('slope/1', 'Plant/8');
 
 % log: 1 v_ego 2 v_lead 3 d 4 a_ego 5 a_acc 6 acc_state 7 v_set 8 t_gap 9 target_disp
 %      10 tor 11 brake_light 12 acc_fault 13 acc_trans 14 sm02 15 brake_pedal 16 accel_pedal
 %      17 a_plant 18 acc_valid 19 aeb_a_req 20 aeb_state 21 fcw 22 failure_warning
 %      23 deact_warning 24 aeb_trans 25 ttc 26 a_need 27 in_path 28 a_acc_used
-srcs = {'Int_v/1', 'lead_speed/1', 'dist/1', 'Int_a/1', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
+srcs = {'Plant/1', 'lead_speed/1', 'dist/1', 'Plant/3', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
         'ACC_ECU_v2/3', 'ACC_ECU_v2/4', 'ACC_ECU_v2/5', 'ACC_ECU_v2/6', 'ACC_ECU_v2/7', ...
         'ACC_ECU_v2/8', 'ACC_ECU_v2/9', 'ACC_ECU_v2/10', 'driver_model/1', 'driver_model/2', ...
-        'Brake_Arbitration/1', 'sensor_and_faults/4', 'AEB_ECU/1', 'AEB_ECU/2', 'AEB_ECU/3', ...
+        'Plant/4', 'sensor_and_faults/4', 'AEB_ECU/1', 'AEB_ECU/2', 'AEB_ECU/3', ...
         'AEB_ECU/5', 'AEB_ECU/6', 'AEB_ECU/7', 'AEB_ECU/8', 'AEB_ECU/9', 'sensor_and_faults/6', ...
-        'Brake_Arbitration/2'};
+        'Plant/5'};
 for i = 1:numel(srcs)
   L(srcs{i}, sprintf('log_mux/%d', i));
 end

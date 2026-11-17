@@ -7,6 +7,9 @@ Document ID: ACC-REQ-002 · Version 0.2 (draft) · Status: baseline for Stages 8
 |---|---|---|
 | 0.1 | 2026-10 | Initial baseline (student) |
 | 0.2 | 2026-11-05 | Stage 8: §6 and §7 checked against the official UN R152 and Euro NCAP v1.2 texts (exact clauses, [VERIFY] resolved where possible); verification method added to every requirement; Euro NCAP reference moved to v1.2 |
+| 1.0 | 2026-11-17 | Stage 11a: C-01 closed (§8.2, SG-02 no longer conditional), aligned with HARA v1.2 |
+| 0.9 | 2026-11-17 | ACC-V-002: assumption of a 20 ms CAN transmission ACC / AEB ECU → ESC (dynamic vehicle model variant) |
+| 0.8 | 2026-11-17 | ACC-V-004: achieved-deceleration pass criterion (≤ 5.0 m/s² over 0.5 s, ≤ 5.2 m/s² instantaneous) with justification; §12 Stages 13–14 on the full MATLAB stack (AUTOSAR architecture with ACC/AEB/ESC/Dem, CAN/DBC, Design Verifier proofs of SG-01/03/05, MC/DC, Code Inspector); §8.4 aligned; Polyspace and IEC Certification Kit noted as not available |
 | 0.7 | 2026-11-05 | Stage 10: AEB-007 argument for the S2 activation (not a false activation), C1 robustness risk flagged for Stage 11, C-01 status "partly verified (MIL)" |
 | 0.6 | 2026-11-05 | AEB-011 added (close-following FCW criterion, project decision derived from AEB-010) |
 | 0.5 | 2026-11-05 | AEB-010 added: Stage 10 acceptance criterion on the S7 cut-in (FCW before time gap < 0.5 s, no collision, no AEB false activation) |
@@ -156,9 +159,9 @@ Verification methods in this table were added in v0.2 (proposal, to be reviewed)
 | ID | Requirement | Source | Verification |
 |---|---|---|---|
 | ACC-V-001 | Replace the kinematic first-order model by a longitudinal dynamics model: mass, aerodynamic drag, rolling resistance, road slope, powertrain torque limits and lag, brake torque limits and lag (Vehicle Dynamics / Powertrain Blockset, or an equivalent Simulink model). | Design (simulation realism) | Model review + open-loop plausibility tests (coast-down, full-throttle acceleration, full braking vs. expected values) |
-| ACC-V-002 | The ACC output becomes an acceleration request; a separate arbitration block converts it into engine torque or brake pressure. | Design | Architecture review + step-response test of the arbitration block (requested vs. achieved acceleration) |
+| ACC-V-002 | The ACC output becomes an acceleration request; a separate arbitration block converts it into engine torque or brake pressure. **Assumption (Stage 11a):** the ACC and AEB requests are sent over the vehicle network (CAN) to the separate ESC ECU and arrive **one bus cycle (20 ms) later**; modelled as a 20 ms delay on these two requests in the dynamic vehicle model variant (`docs/vehicle_model.md`). | Design | Architecture review + step-response test of the arbitration block (requested vs. achieved acceleration) |
 | ACC-V-003 | Model parameters shall be documented (mass, Cd·A, Crr, max torque, max brake decel ≈ 9 m/s² on dry road). | Design | Document review (parameter table with sources) |
-| ACC-V-004 | The brake arbitration (ESC / brake control unit, separate item, modelled in the vehicle model) shall limit every deceleration request coming from ACC to the ACC authority, ≤ 5 m/s², whatever value ACC requests. AEB brake requests shall use a separate path that is not subject to this limit. | HARA v1.0 assumption A-07 (external measure for H-02); closes approval condition **C-01** (`docs/hara.md` §6.2). If it fails: H-02 and SG-02 → ASIL C | Stage 11: fault injection on the ACC output (request −9 m/s²) → achieved deceleration ≤ 5 m/s² (+ model tolerance); AEB request of −9 m/s² passes through unlimited; arbitration model review |
+| ACC-V-004 | The brake arbitration (ESC / brake control unit, separate item, modelled in the vehicle model) shall limit every deceleration request coming from ACC to the ACC authority, ≤ 5 m/s², whatever value ACC requests. AEB brake requests shall use a separate path that is not subject to this limit. **Pass criterion for the achieved vehicle deceleration** while ACC requests −9 m/s²: **≤ 5.0 m/s² averaged over 0.5 s** and **≤ 5.2 m/s² instantaneous**. Justification: the ESC converts the limited request into a brake force using an *estimate* of the road load (aerodynamic drag + rolling resistance, about 0.4 m/s² at 130 km/h for the parameters of ACC-V-003); the 0.2 m/s² instantaneous tolerance covers an estimate error of about 50 % at 130 km/h; the 0.5 s average is the window Euro NCAP uses to assess the ACC deceleration (S4 v1.2 §2). | HARA v1.0 assumption A-07 (external measure for H-02); closes approval condition **C-01** (`docs/hara.md` §6.2). If it fails: H-02 and SG-02 → ASIL C | Stage 11a: fault injection on the ACC output (request −9 m/s²) at 50, 90 and 130 km/h with the dynamic vehicle model → achieved deceleration (from v(t)) against the pass criterion; AEB request of −9 m/s² passes through unlimited; arbitration model review |
 
 ---
 
@@ -306,19 +309,18 @@ argued in the HARA document. Do **not** copy an ASIL from another project.
 
 ### 8.2 Candidate safety goals (to be confirmed by the HARA)
 
-Matches the **reviewed HARA v1.0** (`docs/hara.md`, reviewed 2026-11-05, conditionally
-approved). ASILs are final, subject to the open approval conditions of `docs/hara.md` §6.2:
-**C-01** A-07 brake-arbitration limit confirmed (ACC-V-004, Stage 11; otherwise SG-02 → ASIL C)
-— status **partly verified (MIL, Stage 10)**: test V1, ACC request forced to −9 m/s² → arbitration
-output and achieved deceleration ≥ −5 m/s²; AEB requests of −9 m/s² pass unlimited (R152 tests).
-Stays open until the Stage 11 brake model confirms the achieved deceleration,
-**C-02** severity thresholds checked against ISO 26262-3 Annex B, **C-03** FTTI defined per
-safety goal (functional safety concept, after Stage 11).
+Matches the **reviewed HARA v1.2** (`docs/hara.md`, reviewed 2026-11-05, conditionally
+approved). ASILs are final, subject to the approval conditions of `docs/hara.md` §6.2:
+**C-01 CLOSED** (Stage 11a, 2026-11-17): A-07 brake-arbitration limit confirmed with the dynamic
+vehicle model — ACC request forced to −9 m/s² → achieved deceleration 5.00 / 4.99 / 4.99 m/s² at
+50 / 90 / 130 km/h (ACC-V-004 criterion ≤ 5.0 over 0.5 s, ≤ 5.2 instantaneous), AEB −9 m/s²
+unlimited; SG-02 stays ASIL B. Still open: **C-02** severity thresholds checked against
+ISO 26262-3 Annex B, **C-03** FTTI defined per safety goal (Stage 11c, `docs/safety_concept.md`).
 
 | ID | Safety goal | Safe state | Source | Verification |
 |---|---|---|---|---|
 | SG-01 | Avoid an acceleration request higher than the requested acceleration plus tolerance, and any acceleration request when no acceleration is required. (H-01, H-04; **ASIL C**) | ACC OFF, acceleration request ramped to 0, driver informed | HARA v1.0 (docs/hara.md) | Fault injection on the controller output + review of SM-02 / SM-03 |
-| SG-02 | Avoid a deceleration request beyond the ACC authority (ACC-F-020), and any deceleration request without a valid in-path target, unless AEB requests braking. (H-02, H-05a; **ASIL B, conditional on C-01** / ACC-V-004 — ASIL C if C-01 fails) | ACC OFF with takeover request, deceleration ramped to 0 within the jerk limit | HARA v1.0 (docs/hara.md), condition C-01 | Max-decel monitor in all scenarios + fault injection (false target) |
+| SG-02 | Avoid a deceleration request beyond the ACC authority (ACC-F-020), and any deceleration request without a valid in-path target, unless AEB requests braking. (H-02, H-05a; **ASIL B** — relies on A-07 / ACC-V-004, C-01 closed in Stage 11a) | ACC OFF with takeover request, deceleration ramped to 0 within the jerk limit | HARA v1.0 (docs/hara.md), condition C-01 | Max-decel monitor in all scenarios + fault injection (false target) |
 | SG-03 | Ensure that a brake-pedal action always deactivates ACC (to STANDBY) and removes any ACC acceleration request. (H-04; **ASIL C**) | ACC STANDBY | HARA v1.0 (docs/hara.md) | Override tests in every ACC state + state-machine coverage |
 | SG-04 | Avoid displaying an ACC state, set speed, time gap or target status that differs from the actual one; inform the driver of every state change and failure. (H-06, indirect contributor; **ASIL B**) | Warning shown, ACC OFF | HARA v1.0 (docs/hara.md) | HMI signal consistency check (display vs. internal state) in all scenarios + fault injection |
 | SG-05 | Avoid an unexpected loss or reduction of the ACC deceleration request while deceleration is still required; if ACC can no longer decelerate because of a fault, issue a takeover request. (H-03; **ASIL C**) | Takeover request; deceleration request held, then ramped out only after driver takeover or ACC OFF | HARA v1.0 (docs/hara.md) | Fault injection during deceleration phases (S2, NCAP-CCRb): interrupted / frozen / reduced deceleration request → detection, takeover request, no unexpected loss of deceleration |
@@ -343,10 +345,15 @@ Verification methods added in v0.2 (proposal, to be reviewed).
 | Requirements with IDs and links to model elements and tests | Requirements Toolbox |
 | Model guideline checks (MAB, ISO 26262 checks) | Simulink Check (Model Advisor) |
 | Requirements-based test cases and test reports | Simulink Test |
-| Structural coverage at model and code level (decision coverage minimum; MC/DC as stretch target) | Simulink Coverage [VERIFY targets per ASIL in ISO 26262-6] |
+| Structural coverage at model and code level (MC/DC target, see §12 Stage 14) | Simulink Coverage [VERIFY targets per ASIL in ISO 26262-6] |
 | Code generation | Embedded Coder |
 | Back-to-back testing model vs generated code (SIL) | Simulink Test + Embedded Coder |
 | Traceability matrix requirement → design → test → result | Requirements Toolbox report |
+| AUTOSAR architecture model, ARXML | System Composer + AUTOSAR Blockset |
+| CAN interface, DBC | Vehicle Network Toolbox |
+| Formal proof of safety properties | Simulink Design Verifier |
+| Source code vs. model review | Simulink Code Inspector |
+| **Not available:** static code analysis / run-time error proof (Polyspace), tool qualification kit (IEC Certification Kit) | — (limitations, see §11) |
 
 ---
 
@@ -395,5 +402,11 @@ Verification methods added in v0.2 (proposal, to be reviewed).
 | 10 | AEB/FCW function and arbitration | AEB-001…008 verified in scenarios |
 | 11 | Radar model + longitudinal dynamics model | §4 and §5 implemented; regression scenarios still pass |
 | 12 | Euro NCAP ACC scenario catalogue (lane change / cut-in / cut-out in Webots) | §7.1 run automatically; results table produced |
-| 13 | AUTOSAR SWC, code generation, MISRA and guideline checks | Clean Model Advisor report; ARXML + C code in Git |
-| 14 | Verification: requirements-based tests, coverage, SIL back-to-back, traceability report | 100 % requirements covered by tests; coverage report; MIL = SIL within tolerance |
+| 13 | **AUTOSAR architecture and code.** AUTOSAR architecture model (System Composer + AUTOSAR Blockset) with the software components ACC, AEB and ESC and the BSW Diagnostic Event Manager (Dem) blocks for fault reporting (SM-01..SM-04, AEB-009); CAN interface defined in a DBC file and simulated with Vehicle Network Toolbox; code generation (Embedded Coder, AUTOSAR Classic), MISRA C:2012 and guideline checks (Simulink Check / Model Advisor); source-to-model review with Simulink Code Inspector | Architecture model with ACC, AEB, ESC and Dem; ARXML + C code + DBC in Git; clean Model Advisor report (MAB + ISO 26262 checks); Code Inspector report with no open findings (or each justified) |
+| 14 | **Verification.** Requirements-based tests (Simulink Test), formal proofs of SG-01, SG-03 and SG-05 properties with Simulink Design Verifier, structural coverage including MC/DC (Simulink Coverage, model and code), SIL back-to-back, traceability report (Requirements Toolbox) | 100 % requirements covered by tests; Design Verifier: SG-01 / SG-03 / SG-05 properties proven valid (or counterexamples analysed and fixed); MC/DC coverage report with every gap justified; MIL = SIL within tolerance; traceability report |
+
+**Tool limitations for Stages 13–14:** Polyspace (static analysis / proof of absence of
+run-time errors) and the IEC Certification Kit (ISO 26262 tool qualification) are **not
+available**. Consequences: no Polyspace evidence for the generated code (MISRA is checked at
+model level and by the Embedded Coder settings only), and no qualified tool chain (§11, tool
+qualification already listed as not achievable).

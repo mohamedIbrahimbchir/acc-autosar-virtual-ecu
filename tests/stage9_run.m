@@ -1,4 +1,4 @@
-function stage9_run(ids)
+function stage9_run(ids, out_sub)
 % STAGE9_RUN  MIL tests of the ACC v2 controller (no Webots / ROS 2).
 %   1. Unit tests of the safety-mechanism functions (SM-01..SM-04, takeover)
 %   2. v1 regression scenarios S1-S7 on acc_v2_harness (driver passive)
@@ -15,12 +15,18 @@ function stage9_run(ids)
 %   stage9_run({'S2'})    only the listed scenario ids (unit tests always run)
 % Usage:  matlab -batch "addpath('tests'); stage9_run"
 
+%   stage9_run({}, 'stage11a')  all tests, results in results/stage11a/ (regression runs)
+% Plant: base variable PLANT_MODEL (1 KINEMATIC, 2 DYNAMIC); DYNAMIC if not set.
 if nargin < 1
   ids = {};
 end
+if nargin < 2
+  out_sub = '';
+end
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root, 'simulink'), fullfile(root, 'tests'));
-res_dir = fullfile(root, 'results');
+res_dir = fullfile(root, 'results', out_sub);
+set_plant_defaults();
 if ~exist(res_dir, 'dir'), mkdir(res_dir); end
 P = acc2_params();
 

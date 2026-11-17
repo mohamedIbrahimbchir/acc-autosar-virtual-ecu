@@ -1,4 +1,4 @@
-function build_acc_v2()
+function build_acc_v2(part)
 % BUILD_ACC_V2  Build the Stage 9 models by script (v1 models are not touched).
 %
 %   simulink/acc_controller_v2.slx  ACC v2 virtual ECU (referenced model, 0.02 s)
@@ -16,23 +16,33 @@ function build_acc_v2()
 %     also unit-tested by tests/stage9_run.m).
 %
 %   simulink/acc_v2_harness.slx  MIL harness: acc_controller_v2 + driver inputs from
-%     the workspace + driver model + same plant as v1 (lag 0.5 s, a in [-9, 3]).
+%     the workspace + driver model + plant variant (slb_add_plant_variant: KINEMATIC =
+%     v1 lag 0.5 s, DYNAMIC = vehicle_model.slx; base variable PLANT_MODEL 1 / 2).
 %     Workspace: drv (N x 11: t, main, set, resume, cancel, up, down, gap, brake,
 %     accel, fault_mode), lead_profile [t v], v_ego0, d0, drv_react (0/1),
-%     brake_decel, accel_drv. Logs v2log (StructureWithTime, 18 signals).
+%     brake_decel, accel_drv, slope_profile [t rad], PLANT_MODEL.
+%     Logs v2log (StructureWithTime, 18 signals).
 %
 %   Requirement links: every block / state / transition to its requirement in
 %   acc_requirements.slreqx (stored in acc_controller_v2~mdl.slmx).
 %
-% Usage:  matlab -batch "cd simulink; build_acc_v2"
+% Usage:  matlab -batch "cd simulink; build_acc_v2"            controller + harness + links
+%         matlab -batch "cd simulink; build_acc_v2('harness')"  harness only (controller untouched)
 
+if nargin < 1
+  part = 'all';
+end
 here = fileparts(mfilename('fullpath'));
 addpath(here);
-build_controller(here);
+if strcmp(part, 'all')
+  build_controller(here);
+end
 build_harness(here);
-link_requirements(here);
-export_chart_image(here);
-fprintf('build_acc_v2: done\n');
+if strcmp(part, 'all')
+  link_requirements(here);
+  export_chart_image(here);
+end
+fprintf('build_acc_v2 (%s): done\n', part);
 end
 
 % =========================================================================
@@ -593,7 +603,10 @@ set_param(mdl, 'InitFcn', sprintf([ ...
   'if ~exist(''d0'', ''var''), d0 = 60; end\n' ...
   'if ~exist(''drv_react'', ''var''), drv_react = 0; end\n' ...
   'if ~exist(''brake_decel'', ''var''), brake_decel = -3; end\n' ...
-  'if ~exist(''accel_drv'', ''var''), accel_drv = 1.5; end\n']));
+  'if ~exist(''accel_drv'', ''var''), accel_drv = 1.5; end\n' ...
+  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n']));
+% PLANT_MODEL selects the plant variant; defined on load so the variant is resolvable
+set_param(mdl, 'PreLoadFcn', 'if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end');
 
 % --- Scenario inputs ----------------------------------------------------------
 add_block('simulink/Sources/From Workspace', [mdl '/driver_inputs'], 'VariableName', 'drv', ...
@@ -643,17 +656,6 @@ add_mfun([mdl '/driver_model'], [300, 420, 460, 560], strjoin({
   'a_accel = accel_drv;'
   }, newline));
 set_param_scope([mdl '/driver_model'], {'drv_react', 'brake_decel', 'accel_drv'});
-add_mfun([mdl '/arbitration'], [1100, 420, 1260, 540], strjoin({
-  'function a_cmd = arbitration(a_req, brake_pedal, accel_pedal, a_brake, a_accel)'
-  '% Driver pedals vs. ACC request (stand-in for powertrain / brake arbitration).'
-  'if brake_pedal > 0.5'
-  '  a_cmd = min(a_brake, a_req);'
-  'elseif accel_pedal > 0.5'
-  '  a_cmd = max(a_req, a_accel);'
-  'else'
-  '  a_cmd = a_req;'
-  'end'
-  }, newline));
 add_block('simulink/Discrete/Unit Delay', [mdl '/pedal_delay_b'], 'InitialCondition', '0', ...
           'SampleTime', num2str(P.DT), 'Position', [520, 430, 550, 460]);
 add_block('simulink/Discrete/Unit Delay', [mdl '/pedal_delay_a'], 'InitialCondition', '0', ...
@@ -661,14 +663,15 @@ add_block('simulink/Discrete/Unit Delay', [mdl '/pedal_delay_a'], 'InitialCondit
 add_block('simulink/Discrete/Unit Delay', [mdl '/tor_delay'], 'InitialCondition', '0', ...
           'SampleTime', num2str(P.DT), 'Position', [1100, 760, 1130, 790]);
 
-add_block('simulink/Discontinuities/Saturation', [mdl '/plant_sat'], 'UpperLimit', '3', 'LowerLimit', '-9', ...
-          'Position', [1300, 460, 1340, 500]);
-add_block('simulink/Math Operations/Sum', [mdl '/lag_sum'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
-          'Position', [1380, 455, 1410, 505]);
-add_block('simulink/Math Operations/Gain', [mdl '/inv_tau'], 'Gain', '1/0.5', 'Position', [1440, 460, 1480, 500]);
-add_dti(mdl, 'Int_a', [1520, 460, 1560, 500], '0', '3', '-9');
-add_dti(mdl, 'Int_v', [1600, 460, 1640, 500], 'v_ego0', 'inf', '0');
-add_dti(mdl, 'Int_x', [1680, 460, 1720, 500], '0', '', '');
+% Plant: KINEMATIC / DYNAMIC variant (ESC arbitration inside; no AEB in this harness)
+slb_add_plant_variant(mdl, 'Plant', [1300, 400, 1480, 640]);
+add_block('simulink/Sources/Constant', [mdl '/no_aeb'], 'Value', '0', 'SampleTime', num2str(P.DT), ...
+          'Position', [1200, 450, 1230, 470]);
+add_block('simulink/Sources/Constant', [mdl '/no_acc_force'], 'Value', '0', 'SampleTime', num2str(P.DT), ...
+          'Position', [1200, 560, 1230, 580]);
+add_block('simulink/Sources/From Workspace', [mdl '/slope'], 'VariableName', 'slope_profile', ...
+          'SampleTime', num2str(P.DT), 'Interpolate', 'on', ...
+          'OutputAfterFinalValue', 'Holding final value', 'Position', [1150, 600, 1230, 630]);
 add_dti(mdl, 'Int_xl', [160, 700, 200, 740], 'd0', '', '');
 add_block('simulink/Math Operations/Sum', [mdl '/dist'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
           'Position', [240, 690, 270, 750]);
@@ -687,8 +690,8 @@ add_block('simulink/Sinks/To Workspace', [mdl '/v2log'], 'VariableName', 'v2log'
 L = @(a, b) link(mdl, a, b);
 L('driver_inputs/1', 'drv_demux/1');
 L('lead_speed/1', 'Int_xl/1');
-L('Int_xl/1', 'dist/1');   L('Int_x/1', 'dist/2');
-L('Int_v/1', 'sensor_and_faults/1');
+L('Int_xl/1', 'dist/1');   L('Plant/2', 'dist/2');
+L('Plant/1', 'sensor_and_faults/1');
 L('lead_speed/1', 'sensor_and_faults/2');
 L('dist/1', 'sensor_and_faults/3');
 L('drv_demux/10', 'sensor_and_faults/4');
@@ -704,23 +707,24 @@ L('drv_demux/9', 'driver_model/3');
 L('ACC_ECU_v2/6', 'tor_delay/1');
 L('driver_model/1', 'pedal_delay_b/1');  L('pedal_delay_b/1', 'ACC_ECU_v2/13');
 L('driver_model/2', 'pedal_delay_a/1');  L('pedal_delay_a/1', 'ACC_ECU_v2/14');
-L('ACC_ECU_v2/1', 'arbitration/1');
-L('driver_model/1', 'arbitration/2');
-L('driver_model/2', 'arbitration/3');
-L('driver_model/3', 'arbitration/4');
-L('driver_model/4', 'arbitration/5');
-L('arbitration/1', 'plant_sat/1');
-L('plant_sat/1', 'lag_sum/1');  L('Int_a/1', 'lag_sum/2');
-L('lag_sum/1', 'inv_tau/1');    L('inv_tau/1', 'Int_a/1');
-L('Int_a/1', 'Int_v/1');        L('Int_v/1', 'Int_x/1');
+% Plant: a_acc a_aeb brake_pedal accel_pedal a_brake a_accel acc_force slope
+L('ACC_ECU_v2/1', 'Plant/1');
+L('no_aeb/1', 'Plant/2');
+for i = 1:4
+  L(sprintf('driver_model/%d', i), sprintf('Plant/%d', i + 2));
+end
+L('no_acc_force/1', 'Plant/7');
+L('slope/1', 'Plant/8');
+add_block('simulink/Sinks/Terminator', [mdl '/acc_used_unused'], 'Position', [1550, 620, 1570, 640]);
+L('Plant/5', 'acc_used_unused/1');
 
 % log: 1 v_ego 2 v_lead 3 distance 4 a_ego 5 a_req 6 acc_state 7 v_set 8 t_gap
 %      9 target_disp 10 tor 11 brake_light 12 fault 13 trans_id 14 sm02_limited
 %      15 brake_pedal 16 accel_pedal 17 a_plant_cmd 18 target_valid
-srcs = {'Int_v/1', 'lead_speed/1', 'dist/1', 'Int_a/1', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
+srcs = {'Plant/1', 'lead_speed/1', 'dist/1', 'Plant/3', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
         'ACC_ECU_v2/3', 'ACC_ECU_v2/4', 'ACC_ECU_v2/5', 'ACC_ECU_v2/6', 'ACC_ECU_v2/7', ...
         'ACC_ECU_v2/8', 'ACC_ECU_v2/9', 'ACC_ECU_v2/10', 'driver_model/1', 'driver_model/2', ...
-        'arbitration/1', 'sensor_and_faults/4'};
+        'Plant/4', 'sensor_and_faults/4'};
 for i = 1:numel(srcs)
   L(srcs{i}, sprintf('log_mux/%d', i));
 end

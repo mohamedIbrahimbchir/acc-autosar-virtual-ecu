@@ -1,0 +1,14 @@
+id,test,result,pass
+P1,"Coast-down from 100 km/h","decel at start 0.281 m/s^2 (hand calc. 0.281), max |v - v_ref| 0.0000 m/s over 20 s",1
+P2,"Full braking from 100 km/h","response after 0.10 s (dead time 0.10 s), peak 9.00 m/s^2, stopping distance 49.8 m (hand calc. 49.8 m)",1
+P3,"Full throttle from 20 km/h (force / power limit)","a at 10 m/s: 2.91 (hand calc. 2.91, force limit); a at 30 m/s: 1.95 (hand calc. 1.91, power limit)",1
+P4,"AEB request -9 m/s^2 (not limited by the ESC)","peak achieved 9.00 m/s^2",1
+P5,"5 % uphill slope step, ACC request 0 (ESC feed-forward through the powertrain lag)","speed loss 0.142 m/s (hand calc. g sin(th) tau_pt = 0.147 m/s), deviation before the step 0.0000 m/s",1
+C01_50,"ACC forced to -9 m/s^2 at 50 km/h, nominal","achieved: max 5.00 m/s^2 instantaneous, 5.00 m/s^2 over 0.5 s; ESC output min -5.00",1
+C01_90,"ACC forced to -9 m/s^2 at 90 km/h, nominal","achieved: max 4.99 m/s^2 instantaneous, 4.99 m/s^2 over 0.5 s; ESC output min -5.00",1
+C01_130,"ACC forced to -9 m/s^2 at 130 km/h, nominal","achieved: max 4.99 m/s^2 instantaneous, 4.99 m/s^2 over 0.5 s; ESC output min -5.00",1
+C01_130_est50,"ACC forced to -9 m/s^2 at 130 km/h, estimate 50 % (informative)","achieved: max 5.14 m/s^2 instantaneous, 5.14 m/s^2 over 0.5 s; ESC output min -5.00",NaN
+C01_130_est0,"ACC forced to -9 m/s^2 at 130 km/h, no estimate (informative)","achieved: max 5.30 m/s^2 instantaneous, 5.30 m/s^2 over 0.5 s; ESC output min -5.00",NaN
+REG9,"stage9_run on DYNAMIC","16 / 16 pass",1
+REG10,"stage10_run on DYNAMIC","41 / 41 pass",1
+C1,"C1 impact speed re-check (report)","17.8 km/h vs 30 km/h",NaN
