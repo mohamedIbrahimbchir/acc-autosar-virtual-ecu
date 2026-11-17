@@ -99,11 +99,15 @@ for i = 1:numel(names)
   link(s, sprintf('threat/%d', i), [names{i} '/1']);
 end
 
+% Activation speed with hysteresis (AEB-004 design choice): on at >= V_ON (8 km/h),
+% off at <= V_OFF (6 km/h); margin to the R152 10 km/h bound against speed noise.
 s = new_subsystem(mdl, 'Speed_Range', [200, 460, 350, 520], {'v_ego'}, {'v_ok'});
-add_block('simulink/Logic and Bit Operations/Compare To Constant', [s '/ge_vmin'], ...
-          'relop', '>=', 'const', sprintf('%.17g', P.V_MIN), 'OutDataTypeStr', 'boolean', ...
-          'Position', [150, 40, 220, 70]);      % full precision: 10 km/h itself is included
-link(s, 'v_ego/1', 'ge_vmin/1');  link(s, 'ge_vmin/1', 'v_ok/1');
+add_block('simulink/Discontinuities/Relay', [s '/hyst'], ...
+          'OnSwitchValue', sprintf('%.17g', P.V_ON), 'OffSwitchValue', sprintf('%.17g', P.V_OFF), ...
+          'OnOutputValue', '1', 'OffOutputValue', '0', 'Position', [150, 40, 200, 70]);
+add_block('simulink/Logic and Bit Operations/Compare To Constant', [s '/is_on'], ...
+          'relop', '>', 'const', '0.5', 'OutDataTypeStr', 'boolean', 'Position', [250, 40, 300, 70]);
+link(s, 'v_ego/1', 'hyst/1');  link(s, 'hyst/1', 'is_on/1');  link(s, 'is_on/1', 'v_ok/1');
 
 s = new_subsystem(mdl, 'Driver_Interrupt', [200, 560, 350, 640], {'accel_pos', 'indicator'}, {'interrupt'});
 add_block('simulink/Logic and Bit Operations/Compare To Constant', [s '/kickdown'], ...
@@ -323,12 +327,15 @@ add_mfun([mdl '/sensor_and_faults'], [300, 820, 470, 980], strjoin({
   }, newline));
 
 add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
-  'function [brake_pedal, accel_pedal, a_brake, a_accel, accel_pos, indicator, ego_lat] = driver_model(tor, fcw, aeb_braking, brake_cmd, accel_cmd, accel_pos_cmd, indicator_cmd, drv_react, brake_decel, accel_drv, drv_mode, drv_brake_on_aeb)'
+  'function [brake_pedal, accel_pedal, a_brake, a_accel, accel_pos, indicator, ego_lat] = driver_model(tor, fcw, aeb_braking, brake_cmd, accel_cmd, accel_pos_cmd, indicator_cmd, v_ego, v_lead, d, drv_react, brake_decel, accel_drv, drv_mode, drv_brake_on_aeb)'
   '% Scenario pedals + scripted reactions:'
   '%  drv_react 1 : brakes at -8 m/s^2, 1.0 s after the ACC takeover request'
   '%  drv_mode 1  : kick-down 0.3 s after the first FCW, then changes lane (3.5 m in 2 s)'
   '%  drv_mode 2  : indicator 0.2 s after AEB braking starts, then changes lane'
   '%  drv_mode 3  : brakes at drv_brake_on_aeb, 0.3 s after AEB braking starts'
+  '%  drv_mode 4  : manual following (stop-and-go): normal gap 3 m + 1.5 s, pedals only,'
+  '%                a = 0.3 (d - d_des) + 0.8 (v_lead - v_ego), limited to [-3, 1.5] m/s^2'
+  '%                (v_ego, v_lead, d seen one cycle late: driver perception)'
   'persistent t_tor braking t_evt evt'
   'if isempty(t_tor), t_tor = 0; braking = false; t_evt = 0; evt = false; end'
   'if tor > 0.5'
@@ -365,6 +372,15 @@ add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
   'end'
   'accel_pedal = double(accel_cmd > 0.5 || accel_pos > 0.05);'
   'a_accel = accel_drv;'
+  'if drv_mode == 4'
+  '  a_f = 0.3 * (d - (3 + 1.5 * v_ego)) + 0.8 * (v_lead - v_ego);'
+  '  a_f = min(max(a_f, -3), 1.5);'
+  '  if a_f < 0'
+  '    brake_pedal = 1;  a_brake = a_f;  accel_pedal = 0;'
+  '  else'
+  '    brake_pedal = 0;  accel_pedal = 1;  a_accel = a_f;'
+  '  end'
+  'end'
   }, newline));
 set_param_scope([mdl '/driver_model'], {'drv_react', 'brake_decel', 'accel_drv', 'drv_mode', 'drv_brake_on_aeb'});
 
@@ -382,7 +398,8 @@ add_block('simulink/Ports & Subsystems/Model', [mdl '/ACC_ECU_v2'], 'ModelName',
 add_block('simulink/Ports & Subsystems/Model', [mdl '/AEB_ECU'], 'ModelName', 'aeb_controller', ...
           'SimulationMode', 'Normal', 'Position', [700, 880, 900, 1300]);
 
-delays = {'pedal_delay_b', 'pedal_delay_a', 'tor_delay', 'fcw_delay', 'aebb_delay'};
+delays = {'pedal_delay_b', 'pedal_delay_a', 'tor_delay', 'fcw_delay', 'aebb_delay', ...
+          'drv_v_delay', 'drv_vl_delay', 'drv_d_delay'};
 for i = 1:numel(delays)
   add_block('simulink/Discrete/Unit Delay', [mdl '/' delays{i}], 'InitialCondition', '0', ...
             'SampleTime', dt, 'Position', [560, 300 + 60 * i, 590, 330 + 60 * i]);
@@ -439,6 +456,9 @@ L('drv_demux/8', 'driver_model/4');
 L('drv_demux/9', 'driver_model/5');
 L('drv_demux/11', 'driver_model/6');
 L('drv_demux/12', 'driver_model/7');
+L('Plant/1', 'drv_v_delay/1');         L('drv_v_delay/1', 'driver_model/8');
+L('lead_speed/1', 'drv_vl_delay/1');   L('drv_vl_delay/1', 'driver_model/9');
+L('dist/1', 'drv_d_delay/1');          L('drv_d_delay/1', 'driver_model/10');
 
 % Plant: a_acc a_aeb brake_pedal accel_pedal a_brake a_accel acc_force slope
 L('ACC_ECU_v2/1', 'Plant/1');

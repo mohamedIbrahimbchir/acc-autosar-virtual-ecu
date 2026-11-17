@@ -236,6 +236,25 @@ e = expect('none', 'any', 'any');  e.extra = 'acc_v_004';
 S(end+1) = scenario('V1', 'ACC-V-004: ACC request forced to -9 m/s^2, achieved >= -5', 20, 25, 60, ...
   [0 20; 1 20], none, G, e);
 
+% --- AEB-004 activation speed with hysteresis (8 km/h on / 6 km/h off, Stage 11a) -------------
+% R_8: R152-type stationary target at the activation threshold itself
+S(end+1) = r152_case('R_8', 'AEB-004: stationary target at 8 km/h (activation threshold)', 8, 0);
+% H1: AEB armed at 12 km/h, driver brakes to ~7 km/h (between V_OFF and V_ON), then rolls
+%     towards a stationary target: AEB must stay able to brake (hysteresis)
+G = drv_inputs('grid', 20, 15);
+G = L(G, 8, 1, 1.46, 1);                         % brake pedal 0.46 s at -3 m/s^2 -> -1.38 m/s
+e = expect('none', 'yes', 'yes');  e.extra = 'hysteresis';
+S(end+1) = scenario('H1', 'AEB-004 hysteresis: armed at 12 km/h, slowed to 7 km/h, stationary target', ...
+  20, 12 / 3.6, 30, [0 0; 1 0], none, G, e);
+% F4: stop-and-go queue 5-15 km/h, ACC off, driver follows at a normal gap: no AEB braking
+G = drv_inputs('grid', 60, 15);
+e = expect('none', 'no', 'no');  e.extra = 'stop_and_go';
+s = scenario('F4', 'False activation: stop-and-go 5-15 km/h, driver follows at 3 m + 1.5 s', 60, 10 / 3.6, ...
+  3 + 1.5 * 10 / 3.6, [0 10; 5 10; 10 15; 20 15; 25 5; 32 5; 37 12; 45 12; 50 5; 56 5; 60 10] .* [1 1 / 3.6], ...
+  none, G, e);
+s.drv_mode = 4;
+S(end+1) = s;
+
 % C1: unanticipated cut-in 15 m ahead at 15 m/s closing speed (FCW at braking start)
 G = drv_inputs('grid', 8, 15);
 e = expect('table', 'yes', 'yes');  e.extra = 'unanticipated';
@@ -377,6 +396,21 @@ switch s.e.extra
     ok = all(Y.a_acc_used(k) >= -5 - 1e-9) && min(Y.a_ego(k)) >= -5 - 1e-6;
     txt = sprintf('ACC forced to -9: arbitration output min %.2f, achieved min %.2f m/s^2 (>= -5): %s', ...
                   min(Y.a_acc_used(k)), min(Y.a_ego(k)), passfail(ok));
+  case 'hysteresis'
+    P = aeb_params();
+    k = Y.t > 1.6 & Y.t < max(M.fcw_first, 1.6);
+    v_lo = min(Y.v_ego(k));  v_fcw = NaN;
+    if ~isnan(M.fcw_first), v_fcw = Y.v_ego(at(M.fcw_first)); end
+    ok = v_lo > P.V_OFF && v_fcw < P.V_ON && ~isnan(M.brake_first) && ~M.collision;
+    txt = sprintf('speed before the threat %.2f km/h (between %.0f and %.0f), FCW at %.2f km/h, AEB braking: %s', ...
+                  3.6 * v_lo, 3.6 * P.V_OFF, 3.6 * P.V_ON, 3.6 * v_fcw, passfail(ok));
+  case 'stop_and_go'
+    P = aeb_params();
+    thw = Y.d ./ max(Y.v_ego, 0.1);
+    ok = min(Y.v_ego) < P.V_OFF && max(Y.v_ego) > P.V_ON && isnan(M.brake_first) && ~M.collision;
+    txt = sprintf('ego %.1f-%.1f km/h (crosses %.0f / %.0f), min gap %.1f m, min time gap %.2f s, FCW %s, AEB braking %s: %s', ...
+                  3.6 * min(Y.v_ego), 3.6 * max(Y.v_ego), 3.6 * P.V_OFF, 3.6 * P.V_ON, min(Y.d), min(thw), ...
+                  yesno(~isnan(M.fcw_first)), yesno(~isnan(M.brake_first)), passfail(ok));
   case 'unanticipated'
     ok = ismember(2, M.aeb_trans) && ~isnan(M.fcw_first) && M.fcw_first <= M.brake_first + 1e-9;
     txt = sprintf('ARMED -> FULL (A02), FCW at braking start (%.2f / %.2f s): %s', ...
@@ -452,6 +486,11 @@ end
 U(end+1) = ut('Deactivation: presses more than 3 s apart', ~r, 'no request');
 % Chart FCW time literal equals the parameter
 load_system(fullfile(root, 'simulink', 'aeb_controller.slx'));
+% AEB-004: activation relay thresholds equal the parameters (8 km/h on, 6 km/h off)
+rl = 'aeb_controller/Speed_Range/hyst';
+on = str2double(get_param(rl, 'OnSwitchValue'));  off = str2double(get_param(rl, 'OffSwitchValue'));
+U(end+1) = ut('AEB-004: activation 8 km/h rising, 6 km/h falling', on == P.V_ON && off == P.V_OFF, ...
+              sprintf('on %.2f km/h, off %.2f km/h', 3.6 * on, 3.6 * off));
 ch = find(sfroot, '-isa', 'Stateflow.Chart', 'Path', 'aeb_controller/AEB_StateMachine');
 t4 = find(ch, '-isa', 'Stateflow.Transition');
 lbl = t4(contains({t4.LabelString}, 'trans_id = 4;')).LabelString;

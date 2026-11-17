@@ -3,6 +3,7 @@ slprj/
 *.slxc
 *.asv
 codegen/
+*.mexw64
 
 # ROS Toolbox message <-> bus converters, regenerated on every compile
 +bus_conv_fcns/

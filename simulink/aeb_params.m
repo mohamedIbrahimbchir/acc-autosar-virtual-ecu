@@ -6,7 +6,10 @@ function P = aeb_params()
 P.DT            = 0.02;          % s, controller period
 
 % --- Operation (AEB-001, AEB-004) -------------------------------------------
-P.V_MIN         = 10 / 3.6;      % m/s, AEB active from 10 km/h (R152 §5.2.1.3)
+P.V_ON          = 8 / 3.6;       % m/s, AEB activates at >= 8 km/h (rising)   } design choice AEB-004:
+P.V_OFF         = 6 / 3.6;       % m/s, AEB deactivates at <= 6 km/h (falling) } R152 §5.2.1.3 requires
+                                 %    operation from 10 km/h; 2 km/h margin against speed noise +
+                                 %    2 km/h hysteresis (no flicker around the threshold)
 
 % --- Threat assessment (AEB-002, AEB-003, AEB-005) --------------------------
 P.TAU_BRAKE     = 0.5;           % s, brake build-up lag used in the prediction (plant lag),
