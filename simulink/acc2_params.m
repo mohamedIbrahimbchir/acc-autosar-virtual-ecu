@@ -39,10 +39,12 @@ P.TOR_FACTOR  = 0.9;           % TOR when needed decel > TOR_FACTOR * authority
 P.TOR_HOLD    = 1.0;           % s, TOR held after the cause disappears
 
 % --- Safety mechanisms ------------------------------------------------------
-P.SM01_DEBOUNCE   = 3;         % samples of invalid input before a fault (60 ms)
+P.SM01_DEBOUNCE   = 3;         % invalid steps (ego / freshness) or invalid NEW radar scans (target) before a fault
 P.SM01_V_MAX      = 70;        % m/s, plausible speed range [0, V_MAX]
 P.SM01_D_MAX      = 300;       % m, plausible distance range when a target is valid
 P.SM01_DV_MAX     = 15;        % m/s^2, max plausible change of the ego speed
-P.SM01_DD_MAX     = 80;        % m/s, max plausible change of the distance
+P.SM01_DD_MAX     = 80;        % m/s, max plausible change of the distance (over the time between scans)
+P.SM01_VT_MIN     = -0.5;      % m/s, min plausible target speed: tolerance for a stationary target
+                               %   (~8 sigma: ego 0.05 + relative 0.03 m/s, Stage 11b)
 P.SM03_TOR_TIME   = 2.0;       % s, takeover request shown after a fault
 end

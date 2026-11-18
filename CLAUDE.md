@@ -78,7 +78,7 @@ acc_project/
    (exit: every requirement has an ID, a source and a verification method)
 9. ACC v2 controller: Stateflow state machine, driver inputs, ISO limits, jerk limiter, takeover request — DONE
 10. AEB/FCW function and arbitration — DONE
-11. Radar model + longitudinal dynamics model — IN PROGRESS (11a vehicle model, 11b radar, 11c FTTI)
+11. Radar model + longitudinal dynamics model — IN PROGRESS (11a vehicle model and 11b radar committed; 11c FTTI / safety concept next)
 12. Euro NCAP ACC scenario catalogue (lane change / cut-in / cut-out, curve)
 13. AUTOSAR SWC, code generation, MISRA and guideline checks
 14. Verification: requirements-based tests, coverage, SIL back-to-back, traceability report

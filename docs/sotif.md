@@ -60,6 +60,39 @@ FCW and partial braking, no full braking, no collision. AEB uses no ACC signal t
 (independence from ACC, HARA A-04: an ACC fault must not be able to suppress AEB). Why it is not
 a false activation: see AEB-007 in `docs/requirements_v2.md` §6.
 
+### 2.2 TC-04 / TC-05 observed in Stage 11b (MIL, radar model)
+
+With the radar model (`docs/radar_model.md`; 72 ms cycle, 3-of-5 confirmation, lateral
+filter gain 0.3) two perception insufficiencies were observed. Both are kept as
+**informational** evidence (project owner decision, Stage 11b); the lateral filter
+noise / lag trade-off is studied in Stage 12 with the Euro NCAP cut-in / cut-out and curve
+scenarios.
+
+- **TC-04, C1_jump (instant cut-in):** a car at 10 m/s appears in the ego lane 15 m ahead of
+  the ego at 25 m/s without lateral motion. With the radar, FCW and AEB braking start 0.24–0.32 s
+  later than with the ideal sensor (lateral filter + data age before the car counts as in path);
+  impact 34–39 km/h vs 30 km/h (R152 table at 54 km/h relative), 17.8 km/h with the ideal sensor
+  (5-seed run, Stage 11b). The gating test C1 now uses the Euro NCAP v1.2 lane-change shape
+  (§2.1.4: 3.5 m, constant lateral acceleration 1.5 m/s²), which a radar can track during the
+  lane change.
+- **TC-05, finding F-01 (cut-out, false FCW):** F1 (slower car leaves the lane), radar seed 5:
+  FCW at 2.0 s, no braking. The lateral filter lag keeps the leaving car in path too long.
+  Nuisance warning, no false braking (AEB-007 not violated); informational.
+- **TC-06, finding F-02 (adjacent car at long range, lateral error):** stress case M3_az3
+  (azimuth noise ×3 = 0.3°, ≈ 0.8 m lateral at 150 m, beyond the data sheet), radar seed 20 of
+  the 20-seed validation (M2_az3 seed 20 shows the same scan). The adjacent-lane car at 149.8 m
+  is reported at |y| = 1.22 m on the **first** radar scan and selected as target for one scan
+  (0.08–0.14 s). Cause: the tracker warm start opens confirmed tracks from a single, unfiltered
+  detection. **Measured response** (replay `tests/stage11b_f02_replay.m`,
+  `results/stage11b/F-02_M3_az3_seed20.csv` / `.png`): ACC request min −0.028 m/s², ESC command
+  min −0.028 m/s², achieved −0.005 m/s², ego speed change 0.002 m/s; no FCW, no AEB, no
+  collision. **But** the switch back to the real lead (149.8 m → 200.0 m at 0.16 s) is a
+  distance jump for SM-01, which has no target identity → false SM-01 fault at 0.30 s, ACC OFF
+  and takeover request for 2.4 s (open issue **OI-05**, `docs/radar_model.md` §4, Stage 11c).
+  With data-sheet noise: no wrong selection in 60 runs (M1–M3 × 20 seeds). Candidate fix for the
+  Stage 12 study: in-path confirmation over 2 consecutive scans (and no confirmed-at-once warm
+  start without filter history); informational until then.
+
 ## 3. Residual risk (qualitative, to be completed)
 
 | ID | Residual risk after measures | Measures | Assessment (proposal) |

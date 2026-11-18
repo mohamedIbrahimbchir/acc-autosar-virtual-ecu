@@ -58,7 +58,7 @@ for i = 1:numel(S)
   rows(end+1, :) = {s.id, s.desc, s.expect_collision, M.collision, M.min_d, M.max_decel, ...
     M.decel_ok, M.max_accel, M.accel_ok, M.jerk_ratio, M.jerk_ok, M.tor_needed_s, ...
     M.tor_raised_s, M.tor_misses, M.fault_injection, M.sm02_steps, M.sm02_ok, strjoin(string(M.states), ' '), ...
-    strjoin(string(M.transitions), ' '), M.extra, M.pass}; %#ok<AGROW>
+    strjoin(string(M.transitions), ' '), M.extra, M.jerk_ratio_true, M.limits_ok_true, M.tor_misses_true, M.pass}; %#ok<AGROW>
   save_run(Y, s, M, P, res_dir);
   fprintf('%s  collision %d (expected %d), min d %.1f m, max decel %.2f, jerk ratio %.2f, TOR misses %d, %s\n', ...
           passfail(M.pass), M.collision, s.expect_collision, M.min_d, M.max_decel, M.jerk_ratio, ...
@@ -68,7 +68,8 @@ end
 R = cell2table(rows, 'VariableNames', {'id', 'description', 'collision_expected', 'collision', ...
   'min_distance_m', 'max_decel_mps2', 'decel_limit_ok', 'max_accel_mps2', 'accel_limit_ok', ...
   'max_jerk_ratio', 'jerk_limit_ok', 'tor_needed_s', 'tor_raised_s', 'tor_misses', ...
-  'fault_injection', 'sm02_interventions', 'sm02_ok', 'states_visited', 'transitions', 'extra_check', 'pass'});
+  'fault_injection', 'sm02_interventions', 'sm02_ok', 'states_visited', 'transitions', 'extra_check', ...
+  'info_jerk_ratio_true_speed', 'info_limits_ok_true_speed', 'info_tor_misses_true_values', 'pass'});
 writetable(R, fullfile(res_dir, 'stage9_summary.csv'));
 
 % --- 4. Transition coverage ------------------------------------------------------
@@ -112,40 +113,56 @@ L = out.v2log;
 v = L.signals.values;
 names = {'v_ego', 'v_lead', 'd', 'a_ego', 'a_req', 'state', 'v_set', 't_gap', 'target_disp', ...
          'tor', 'brake_light', 'fault', 'trans_id', 'sm02_limited', 'brake_pedal', 'accel_pedal', ...
-         'a_plant', 'target_valid'};
+         'a_plant', 'target_valid', 'v_ego_meas', 'v_lead_meas', 'd_meas'};
 Y = array2table([L.time, v], 'VariableNames', [{'t'}, names]);
 fm = interp1(s.drv(:, 1), s.drv(:, 11), Y.t, 'previous', 'extrap');
 Y.fault_mode = fm;
 end
 
-function M = metrics(Y, s, P)
-n = height(Y);
-[amin, amax, jmax] = arrayfun(@acc2_limits, Y.v_ego);
-% ISO limits on the ACC output (a_req)
-M.max_decel = max(0, -min(Y.a_req));
-M.decel_ok  = all(Y.a_req >= amin - 1e-6);
-M.max_accel = max(Y.a_req);
-M.accel_ok  = all(Y.a_req <= amax + 1e-6);
+function [dec_ok, acc_ok, jr, j_ok] = limit_check(Y, v, P)
+[amin, amax, jmax] = arrayfun(@acc2_limits, v);
+dec_ok = all(Y.a_req >= amin - 1e-6);
+acc_ok = all(Y.a_req <= amax + 1e-6);
 da = diff(Y.a_req) / P.DT;
 neg = Y.a_req(2:end) < 0 | Y.a_req(1:end-1) < 0;
 ratio = abs(da(neg)) ./ jmax([false; neg]);
 if isempty(ratio), ratio = 0; end
-M.jerk_ratio = max(ratio);
-M.jerk_ok = M.jerk_ratio <= 1 + 1e-6;
+jr = max(ratio);
+j_ok = jr <= 1 + 1e-6;
+end
+
+function need = tor_need(v, vl, d, active, Y, P)
+amin = arrayfun(@acc2_limits, v);
+in_range = Y.target_valid > 0.5 & d < P.D_RANGE_ON;
+v_rel = v - vl;
+a_need = zeros(numel(v), 1);
+k = in_range & v_rel > 0;
+a_need(k) = v_rel(k).^2 ./ (2 * max(d(k) - P.D_MIN, 0.5));
+need = active & Y.fault_mode == 0 & ((in_range & a_need > P.TOR_FACTOR * abs(amin)) | v < P.V_LOW);
+end
+
+function M = metrics(Y, s, P)
+n = height(Y);
+% ISO limits on the ACC output (a_req). Design check: limits evaluated at the speed ACC
+% measures (v_ego_meas, Stage 11b), no tolerance. Information: same check at the true speed.
+[M.decel_ok, M.accel_ok, M.jerk_ratio, M.jerk_ok] = limit_check(Y, Y.v_ego_meas, P);
+[d_t, a_t, M.jerk_ratio_true, j_t] = limit_check(Y, Y.v_ego, P);
+M.limits_ok_true = d_t && a_t && j_t;
+M.max_decel = max(0, -min(Y.a_req));
+M.max_accel = max(Y.a_req);
 % Collision
 M.collision = any(Y.d <= 0);
 M.min_d = min(Y.d);
-% Takeover request needed (independent recomputation from the logged signals)
+% Takeover request needed (independent recomputation from the logged signals).
+% Design check: from the values ACC receives (radar / measured speed, Stage 11b);
+% the same recomputation from the true values is information only.
 active = Y.state >= 2;
-in_range = Y.target_valid > 0.5 & Y.d < P.D_RANGE_ON;
-v_rel = Y.v_ego - Y.v_lead;
-a_need = zeros(n, 1);
-k = in_range & v_rel > 0;
-a_need(k) = v_rel(k).^2 ./ (2 * max(Y.d(k) - P.D_MIN, 0.5));
-need = active & Y.fault_mode == 0 & ((in_range & a_need > P.TOR_FACTOR * abs(amin)) | Y.v_ego < P.V_LOW);
+need = tor_need(Y.v_ego_meas, Y.v_lead_meas, Y.d_meas, active, Y, P);
+need_true = tor_need(Y.v_ego, Y.v_lead, Y.d, active, Y, P);
 M.tor_needed_s = P.DT * sum(need);
 M.tor_raised_s = P.DT * sum(Y.tor > 0.5);
 M.tor_misses = sum(need & Y.tor < 0.5);
+M.tor_misses_true = sum(need_true & Y.tor < 0.5);
 M.sm02_steps = sum(Y.sm02_limited > 0.5);
 % SM-02 is a safety net: in nominal runs the control path already respects the
 % limits (bumpless transfer), so only fault-injection runs may trigger it.
@@ -242,18 +259,50 @@ U(end+1) = ut('SM-04 positive request in STANDBY', fk, 'fault');
 U(end+1) = ut('SM-04 invalid state code', fk, 'fault');
 
 % SM-01: debounce and recovery
-st = zeros(5, 1);
-[~, f1, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, st);
-[~, f2, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, st);
-[~, f3, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, st);
-[~, f4, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, st);
-[~, f5, ~]  = acc2_sm01_plausibility(25, 20, 50, 1, 1, st);
+st = zeros(9, 1);
+[~, f1, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, 1, st);
+[~, f2, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, 1, st);
+[~, f3, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, 1, st);
+[~, f4, st] = acc2_sm01_plausibility(99, 20, 50, 1, 1, 1, st);
+[~, f5, ~]  = acc2_sm01_plausibility(25, 20, 50, 1, 1, 1, st);
 U(end+1) = ut('SM-01 range fault debounce (3 samples) + recovery', ~f1 && ~f2 && ~f3 && f4 && ~f5, ...
               sprintf('faults: %d %d %d %d %d', f1, f2, f3, f4, f5));
-st = zeros(5, 1);
-[~, ~, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, st);
-[~, g, ~] = acc2_sm01_plausibility(26, 20, 50, 1, 1, st);     % +1 m/s in 20 ms = 50 m/s2
+st = zeros(9, 1);
+[~, ~, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, 1, st);
+[~, g, ~] = acc2_sm01_plausibility(26, 20, 50, 1, 1, 1, st);     % +1 m/s in 20 ms = 50 m/s2
 U(end+1) = ut('SM-01 rate check (ego speed jump)', ~g, 'single sample not yet a fault (debounce)');
+% Stage 11b: stationary target with measurement noise, debounce per new scan, rate over the scan time
+st = zeros(9, 1);  f = false;
+for k = 1:12                                                      % v_target -0.3 m/s on every scan
+  [~, fk, st] = acc2_sm01_plausibility(25, -0.3, 50, 1, 1, double(mod(k, 4) == 1), st);  f = f || fk;
+end
+U(end+1) = ut('SM-01 stationary target, v_target -0.3 m/s (>= -0.5 tolerance)', ~f, sprintf('fault %d', f));
+st = zeros(9, 1);  fl = false(1, 12);
+for k = 1:12                                                      % v_target -0.6 m/s, new scan every 4th step
+  [~, fl(k), st] = acc2_sm01_plausibility(25, -0.6, 50, 1, 1, double(mod(k, 4) == 1), st);
+end
+U(end+1) = ut('SM-01 debounce counts bad NEW scans (3 scans, not 3 steps)', ~any(fl(1:8)) && fl(9), ...
+              sprintf('fault at step %d (scans at steps 1, 5, 9)', find(fl, 1)));
+st = zeros(9, 1);
+[~, ~, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, 1, st);
+for k = 1:3
+  [~, ~, st] = acc2_sm01_plausibility(25, 20, 50, 1, 1, 0, st);   % no new scan for 3 steps
+end
+[~, ~, st] = acc2_sm01_plausibility(25, 20, 47, 1, 1, 1, st);   % -3 m after 0.08 s: 37.5 m/s < 80
+ok_a = st(6) == 0;
+st2 = zeros(9, 1);
+[~, ~, st2] = acc2_sm01_plausibility(25, 20, 50, 1, 1, 1, st2);
+for k = 1:3
+  [~, ~, st2] = acc2_sm01_plausibility(25, 20, 50 - 7 * (k == 1), 1, 1, double(k == 1), st2);
+end
+U(end+1) = ut('SM-01 distance rate over the scan time (3 m in 0.08 s ok; 7 m in 0.02 s bad scan)', ...
+              ok_a && st2(6) == 1, sprintf('3 m / 0.08 s ok %d, 7 m / 0.02 s bad scans %d', ok_a, st2(6)));
+st = zeros(9, 1);  f = false;
+v = 25 - 0.17 * (0:20);  v(6) = v(6) - 0.2;                 % braking 8.5 m/s^2, one noisy step
+for k = 1:numel(v)
+  [~, fk, st] = acc2_sm01_plausibility(v(k), 20, 50, 1, 1, 1, st);  f = f || fk;
+end
+U(end+1) = ut('SM-01 ego-speed rate over the elapsed time: one noisy step while braking does not latch', ~f, sprintf('fault %d', f));
 
 % SM-03: positive removed at once, negative ramped
 [a1, ~, ~] = acc2_sm03_degradation(1, false, false, 25, [1; 0]);

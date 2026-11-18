@@ -1,0 +1,6 @@
+element,expected,actual,result
+block: Ego_Speed_Sensor,ACC-S-003,ACC-S-003,OK
+block: Radar_Sensor,ACC-S-001 ACC-S-002 ACC-S-003,ACC-S-001 ACC-S-002 ACC-S-003,OK
+block: Tracker,ACC-F-004 ACC-S-003,ACC-F-004 ACC-S-003,OK
+block: Target_Selection,ACC-F-004 ACC-S-004 SG-06,ACC-F-004 ACC-S-004 SG-06,OK
+all links of the model,9 links,9 links,OK

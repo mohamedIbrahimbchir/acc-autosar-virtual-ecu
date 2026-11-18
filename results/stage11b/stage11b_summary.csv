@@ -1,0 +1,46 @@
+id,category,test,result,pass
+U1,unit,"Noise far range (150 m, 0 deg), 1 sigma within 10 %","range 0.398 m (0.40), lateral 0.260 m (0.262), rel. speed 0.0274 m/s (0.0278)",1
+U2,unit,"Detection probability per scan","0.950 (PD 0.95, 2999 scans)",1
+U3,unit,"Noise near range (30 m, 0 deg), 1 sigma within 10 %","range 0.099 m (0.10), lateral 0.158 m (0.157)",1
+U4,unit,"Stress case az x3 (0.3 deg): lateral sigma at 150 m","0.782 m (expected 0.785 m)",1
+U5,unit,"Cycle time (DS 72 ms) and age of the data at output (latency 72 ms + 20 ms grid)","mean cycle 0.0721 s, mean age 0.0808 s",1
+U6,unit,"ACC-S-001: output rate >= 13 Hz","13.9 Hz (DS cycle 72 ms)",1
+U7,unit,"Coverage: 249 / 251 m at 0 deg, 100 m at 10 deg, 60 m at 30 deg, 15 / 25 m at 55 deg, 0.1 m","detection rates [0.94 0 0 0.96 0.94 0 0] (expected [1 0 0 1 1 0 0])",1
+U8,unit,"Resolution: merged when not separated in range, azimuth and speed","max detections per scan: dr 1 m 1 (exp. 1), dr 5 m 2 (exp. 2), dv 1 m/s 2 (exp. 2)",1
+U9,unit,"Tracker: confirmed after 3 of 5, deleted after 5 misses (confirmed) / 2 (tentative)","confirmed [0 0 1 1 1 1 1 0], active [1 1 1 1 1 1 1 0], tentative active [1 1 0]",1
+U10,unit,"Selection: closest in-path (not the closer adjacent car); target loss holds values","selected id 7 at 60 m, alt 40 m; after loss valid 0, d 60 m held",1
+U12,unit,"Time-aligned target speed: stationary target while the ego brakes at 9 m/s^2","target speed mean +0.004 m/s, min -0.054 m/s (plausibility limit -0.5; lag bias before the fix about -1.4)",1
+U11,unit,"Seeds: same seed identical, other seed different","-",1
+M1,selection,"Adjacent car (y 3.5 m) at 40 m, in-lane lead at 60 m, ACC following","20 / 20 seeds pass; KPI (min |y| of the adjacent track, m) worst 2.73, best 3.28",1
+M2,selection,"Adjacent car 150 -> 120 m, no in-lane target (az x1)","20 / 20 seeds pass; KPI (min |y| of the adjacent track, m) worst 2.74, best 3.34",1
+M3,selection,"Adjacent car 150 -> 120 m, in-lane lead at 200 m (az x1)","20 / 20 seeds pass; KPI (min |y| of the adjacent track, m) worst 2.74, best 3.34",1
+M2_az3,selection,"Adjacent car 150 -> 120 m, no in-lane target (az x3)","19 / 20 seeds pass; KPI (min |y| of the adjacent track, m) worst 1.63, best 2.92",0
+M3_az3,selection,"Adjacent car 150 -> 120 m, in-lane lead at 200 m (az x3)","19 / 20 seeds pass; KPI (min |y| of the adjacent track, m) worst 0.389, best 2.92",0
+L1,target loss,"Radar blanked 1 s while following a slower lead (ACC-S-004)","20 / 20 seeds pass; KPI (max jerk ratio) worst 1, best 1",1
+X3,SG-06 finding,"Target data frozen (sensor alive) from 8 s, lead brakes -3 m/s^2 at 8.5 s","0 / 20 seeds pass; KPI (impact speed, km/h) worst 56.7, best 56.5",0
+X4,SG-06 finding,"Distance corrupted +20 m from 8 s, lead brakes -3 m/s^2 at 8.5 s","0 / 20 seeds pass; KPI (impact speed, km/h) worst 32.6, best 8.36",0
+X5,SG-06 finding,"Swapped target 8-10 s: adjacent car at 25 m reported as in-path target","20 / 20 seeds pass; KPI (impact speed, km/h) worst 0, best 0",1
+REG_IDEAL,regression,"stage9 + stage10, IDEAL sensor, DYNAMIC (harness change check)","stage9 16 / 16, stage10 44 / 44 (+ informational C1_jump: 1)",1
+REG_RADAR_01,regression,"stage9 + stage10 with the radar, seed 1","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 37.8 km/h",1
+REG_RADAR_02,regression,"stage9 + stage10 with the radar, seed 2","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 37.8 km/h",1
+REG_RADAR_03,regression,"stage9 + stage10 with the radar, seed 3","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_04,regression,"stage9 + stage10 with the radar, seed 4","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_05,regression,"stage9 + stage10 with the radar, seed 5","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: F1 C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_06,regression,"stage9 + stage10 with the radar, seed 6","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_07,regression,"stage9 + stage10 with the radar, seed 7","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 40.3 km/h",1
+REG_RADAR_08,regression,"stage9 + stage10 with the radar, seed 8","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_09,regression,"stage9 + stage10 with the radar, seed 9","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_10,regression,"stage9 + stage10 with the radar, seed 10","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_11,regression,"stage9 + stage10 with the radar, seed 11","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_12,regression,"stage9 + stage10 with the radar, seed 12","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_13,regression,"stage9 + stage10 with the radar, seed 13","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_14,regression,"stage9 + stage10 with the radar, seed 14","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_15,regression,"stage9 + stage10 with the radar, seed 15","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_16,regression,"stage9 + stage10 with the radar, seed 16","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_17,regression,"stage9 + stage10 with the radar, seed 17","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 37.8 km/h",1
+REG_RADAR_18,regression,"stage9 + stage10 with the radar, seed 18","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_19,regression,"stage9 + stage10 with the radar, seed 19","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+REG_RADAR_20,regression,"stage9 + stage10 with the radar, seed 20","stage9 16 / 16 (fail: ), stage10 43 / 43 (fail: ; informational fail: C1_jump), C1 0.0 km/h vs 30, C1_jump 34.0 km/h",1
+C1_WORST,report,"C1 (Euro NCAP lane-change shape) impact speed, worst seed","0.0 km/h (seed 1) vs 30 km/h",NaN
+C1_JUMP,report,"C1_jump (instant cut-in, informational, SOTIF TC-04) impact speed, worst seed","40.3 km/h (seed 7) vs 30 km/h",NaN
+TRACE,traceability,"radar_model links (radar_trace_map)","PASS",1

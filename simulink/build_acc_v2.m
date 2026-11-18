@@ -3,6 +3,7 @@ function build_acc_v2(part)
 %
 %   simulink/acc_controller_v2.slx  ACC v2 virtual ECU (referenced model, 0.02 s)
 %     In : 1 v_ego  2 v_lead  3 distance  4 target_valid  5 meas_fresh
+%          (... 14 accel_pedal)  15 meas_new (1 = new radar measurement this step, Stage 11b)
 %          6 main_sw  7 set_btn  8 resume_btn  9 cancel_btn  10 speed_up_btn
 %          11 speed_down_btn  12 gap_btn  13 brake_pedal  14 accel_pedal
 %     Out: 1 a_req  2 acc_state (0 OFF, 1 STANDBY, 2 ACTIVE.SPEED, 3 ACTIVE.FOLLOWING)
@@ -61,7 +62,7 @@ set_param(mdl, 'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', ...
 % --- Root inports / outports ----------------------------------------------
 in_names = {'v_ego', 'v_lead', 'distance', 'target_valid', 'meas_fresh', 'main_sw', ...
             'set_btn', 'resume_btn', 'cancel_btn', 'speed_up_btn', 'speed_down_btn', ...
-            'gap_btn', 'brake_pedal', 'accel_pedal'};
+            'gap_btn', 'brake_pedal', 'accel_pedal', 'meas_new'};
 for i = 1:numel(in_names)
   y = 30 + 45 * (i - 1);
   add_block('simulink/Sources/In1', [mdl '/' in_names{i}], ...
@@ -114,6 +115,7 @@ L('v_lead/1', 'SM01_InputPlausibility/2');
 L('distance/1', 'SM01_InputPlausibility/3');
 L('target_valid/1', 'SM01_InputPlausibility/4');
 L('meas_fresh/1', 'SM01_InputPlausibility/5');
+L('meas_new/1', 'SM01_InputPlausibility/6');
 L('v_ego/1', 'LSRA_VLow/1');
 
 L('SM01_InputPlausibility/2', 'Fault_OR/1');
@@ -252,16 +254,17 @@ end
 
 function build_sm01(mdl)
 s = new_subsystem(mdl, 'SM01_InputPlausibility', [180, 470, 330, 620], ...
-  {'v_ego', 'v_lead', 'distance', 'target_valid', 'meas_fresh'}, {'inputs_ok', 'sm01_fault'});
+  {'v_ego', 'v_lead', 'distance', 'target_valid', 'meas_fresh', 'meas_new'}, {'inputs_ok', 'sm01_fault'});
 add_mfun([s '/plausibility'], [180, 60, 340, 220], strjoin({
-  'function [inputs_ok, fault] = plausibility(v_ego, v_lead, d, target_valid, fresh)'
-  '% SM-01: range, rate and freshness checks with debounce (acc2_sm01_plausibility.m)'
+  'function [inputs_ok, fault] = plausibility(v_ego, v_lead, d, target_valid, fresh, new_meas)'
+  '% SM-01: range, rate and freshness checks with debounce (acc2_sm01_plausibility.m);'
+  '% target checks per new radar measurement, ego / freshness checks per step'
   'persistent st'
-  'if isempty(st), st = zeros(5, 1); end'
-  '[inputs_ok, fault, st] = acc2_sm01_plausibility(v_ego, v_lead, d, target_valid, fresh, st);'
+  'if isempty(st), st = zeros(9, 1); end'
+  '[inputs_ok, fault, st] = acc2_sm01_plausibility(v_ego, v_lead, d, target_valid, fresh, new_meas, st);'
   }, newline));
-for i = 1:5
-  link(s, sprintf('%s/1', pick({'v_ego', 'v_lead', 'distance', 'target_valid', 'meas_fresh'}, i)), ...
+for i = 1:6
+  link(s, sprintf('%s/1', pick({'v_ego', 'v_lead', 'distance', 'target_valid', 'meas_fresh', 'meas_new'}, i)), ...
        sprintf('plausibility/%d', i));
 end
 link(s, 'plausibility/1', 'inputs_ok/1');
@@ -604,9 +607,13 @@ set_param(mdl, 'InitFcn', sprintf([ ...
   'if ~exist(''drv_react'', ''var''), drv_react = 0; end\n' ...
   'if ~exist(''brake_decel'', ''var''), brake_decel = -3; end\n' ...
   'if ~exist(''accel_drv'', ''var''), accel_drv = 1.5; end\n' ...
-  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n']));
-% PLANT_MODEL selects the plant variant; defined on load so the variant is resolvable
-set_param(mdl, 'PreLoadFcn', 'if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end');
+  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n' ...
+  'if ~exist(''radar_blank_profile'', ''var''), radar_blank_profile = [0 0; 1 0]; end\n' ...
+  'if ~exist(''radar_seed'', ''var''), radar_seed = 1; end\n' ...
+  'if ~exist(''radar_az_scale'', ''var''), radar_az_scale = 1; end\n']));
+% PLANT_MODEL / SENSOR_MODEL select the variants; defined on load so they are resolvable
+set_param(mdl, 'PreLoadFcn', ['if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end; ' ...
+                              'if ~exist(''SENSOR_MODEL'', ''var''), SENSOR_MODEL = 1; end']);
 
 % --- Scenario inputs ----------------------------------------------------------
 add_block('simulink/Sources/From Workspace', [mdl '/driver_inputs'], 'VariableName', 'drv', ...
@@ -619,19 +626,33 @@ add_block('simulink/Sources/From Workspace', [mdl '/lead_speed'], 'VariableName'
 
 % --- Plant (same structure as v1: lag 0.5 s), driver model, sensor ----------
 add_mfun([mdl '/sensor_and_faults'], [300, 600, 460, 720], strjoin({
-  'function [v_ego_m, v_lead_m, d_m, target_valid, fresh] = sensor_and_faults(v_ego, v_lead, d, fault_mode)'
-  '% Ideal sensor (Stage 9, no radar model) + fault injection for SM-01 tests.'
-  '% target_valid: lead closer than 250 m (stand-in for the radar range).'
+  'function [v_ego_m, v_lead_m, d_m, target_valid, fresh] = sensor_and_faults(v_ego_s, d_s, v_s, valid_s, fresh_s, fault_mode)'
+  '% Forward sensor output (Sensor variant: IDEAL = Stage 9 behaviour, or RADAR, Stage 11b)'
+  '% + fault injection for SM-01 tests.'
   '% fault_mode 1: ego speed out of range (99 m/s); 2: stale measurements.'
-  'v_ego_m = v_ego; v_lead_m = v_lead; d_m = d;'
-  'target_valid = double(d < 250);'
-  'fresh = 1;'
+  'v_ego_m = v_ego_s; v_lead_m = v_s; d_m = d_s;'
+  'target_valid = valid_s;'
+  'fresh = fresh_s;'
   'if fault_mode == 1'
   '  v_ego_m = 99;'
   'elseif fault_mode == 2'
   '  fresh = 0;'
   'end'
   }, newline));
+
+% --- Forward sensor (Stage 11b): IDEAL / RADAR variant; one lead in the ego lane -------
+slb_add_sensor_variant(mdl, 'Sensor', [200, 780, 260, 1080]);
+add_block('simulink/Sources/Constant', [mdl '/lead_y'], 'Value', '0', 'SampleTime', num2str(P.DT), ...
+          'Position', [20, 760, 50, 780]);
+add_block('simulink/Sources/Constant', [mdl '/lead_present'], 'Value', '1', 'SampleTime', num2str(P.DT), ...
+          'Position', [20, 800, 50, 820]);
+add_block('simulink/Sources/Constant', [mdl '/no_obj2'], 'Value', '0', 'SampleTime', num2str(P.DT), ...
+          'Position', [20, 840, 50, 860]);
+add_block('simulink/Sources/Constant', [mdl '/obj2_far'], 'Value', '1000', 'SampleTime', num2str(P.DT), ...
+          'Position', [20, 880, 50, 900]);
+add_block('simulink/Sources/From Workspace', [mdl '/radar_blank'], 'VariableName', 'radar_blank_profile', ...
+          'SampleTime', num2str(P.DT), 'Interpolate', 'off', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [20, 920, 110, 950]);
 add_mfun([mdl '/driver_model'], [300, 420, 460, 560], strjoin({
   'function [brake_pedal, accel_pedal, a_brake, a_accel] = driver_model(tor, brake_cmd, accel_cmd, drv_react, brake_decel, accel_drv)'
   '% Scenario pedals + optional reaction to the takeover request:'
@@ -681,7 +702,7 @@ add_block('simulink/Ports & Subsystems/Model', [mdl '/ACC_ECU_v2'], ...
           'ModelName', 'acc_controller_v2', 'SimulationMode', 'Normal', 'Position', [700, 150, 900, 850]);
 
 % --- Logging ------------------------------------------------------------------
-add_block('simulink/Signal Routing/Mux', [mdl '/log_mux'], 'Inputs', '18', 'Position', [1850, 100, 1855, 900]);
+add_block('simulink/Signal Routing/Mux', [mdl '/log_mux'], 'Inputs', '21', 'Position', [1850, 100, 1855, 900]);
 add_block('simulink/Sinks/To Workspace', [mdl '/v2log'], 'VariableName', 'v2log', ...
           'SaveFormat', 'Structure With Time', 'SampleTime', num2str(P.DT), 'MaxDataPoints', 'inf', ...
           'Position', [1900, 485, 1970, 515]);
@@ -691,10 +712,22 @@ L = @(a, b) link(mdl, a, b);
 L('driver_inputs/1', 'drv_demux/1');
 L('lead_speed/1', 'Int_xl/1');
 L('Int_xl/1', 'dist/1');   L('Plant/2', 'dist/2');
-L('Plant/1', 'sensor_and_faults/1');
-L('lead_speed/1', 'sensor_and_faults/2');
-L('dist/1', 'sensor_and_faults/3');
-L('drv_demux/10', 'sensor_and_faults/4');
+% truth -> Sensor: v_ego d1 v1 y1 p1 d2 v2 y2 p2 blank
+sens_in = {'Plant/1', 'dist/1', 'lead_speed/1', 'lead_y/1', 'lead_present/1', 'obj2_far/1', ...
+           'no_obj2/1', 'no_obj2/1', 'no_obj2/1', 'radar_blank/1'};
+for i = 1:numel(sens_in)
+  L(sens_in{i}, sprintf('Sensor/%d', i));
+end
+saf_in = {'Sensor/1', 'Sensor/2', 'Sensor/3', 'Sensor/5', 'Sensor/6', 'drv_demux/10'};
+for i = 1:numel(saf_in)
+  L(saf_in{i}, sprintf('sensor_and_faults/%d', i));
+end
+L('Sensor/13', 'ACC_ECU_v2/15');
+for i = [4, 7:12]
+  add_block('simulink/Sinks/Terminator', sprintf('%s/sensor_unused_%d', mdl, i), ...
+            'Position', [300, 760 + 25 * i, 320, 775 + 25 * i]);
+  L(sprintf('Sensor/%d', i), sprintf('sensor_unused_%d/1', i));
+end
 for i = 1:5
   L(sprintf('sensor_and_faults/%d', i), sprintf('ACC_ECU_v2/%d', i));
 end
@@ -721,10 +754,11 @@ L('Plant/5', 'acc_used_unused/1');
 % log: 1 v_ego 2 v_lead 3 distance 4 a_ego 5 a_req 6 acc_state 7 v_set 8 t_gap
 %      9 target_disp 10 tor 11 brake_light 12 fault 13 trans_id 14 sm02_limited
 %      15 brake_pedal 16 accel_pedal 17 a_plant_cmd 18 target_valid
+%      19 v_ego_meas 20 v_lead_meas 21 d_meas (values seen by ACC, Stage 11b)
 srcs = {'Plant/1', 'lead_speed/1', 'dist/1', 'Plant/3', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
         'ACC_ECU_v2/3', 'ACC_ECU_v2/4', 'ACC_ECU_v2/5', 'ACC_ECU_v2/6', 'ACC_ECU_v2/7', ...
         'ACC_ECU_v2/8', 'ACC_ECU_v2/9', 'ACC_ECU_v2/10', 'driver_model/1', 'driver_model/2', ...
-        'Plant/4', 'sensor_and_faults/4'};
+        'Plant/4', 'sensor_and_faults/4', 'sensor_and_faults/1', 'sensor_and_faults/2', 'sensor_and_faults/3'};
 for i = 1:numel(srcs)
   L(srcs{i}, sprintf('log_mux/%d', i));
 end

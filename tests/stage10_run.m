@@ -59,7 +59,7 @@ for i = 1:numel(S)
   covered = union(covered, M.aeb_trans);
   rows(end+1, :) = {s.id, s.desc, M.collision, M.impact_kmh, s.e.limit_kmh, M.fcw_first, ...
     M.brake_first, M.fcw_lead, M.min_aeb_req, M.max_decel, strjoin(string(M.aeb_states), ' '), ...
-    M.failure_s, M.extra, M.pass}; %#ok<AGROW>
+    M.failure_s, M.extra, s.info, M.pass}; %#ok<AGROW>
   if startsWith(s.id, 'R_')
     r152(end+1, :) = [s.v_rel_kmh, M.impact_kmh, s.e.limit_kmh]; %#ok<AGROW>
   end
@@ -72,13 +72,16 @@ close_system(mdl, 0);
 
 R = cell2table(rows, 'VariableNames', {'id', 'description', 'collision', 'impact_kmh', ...
   'impact_limit_kmh', 'fcw_first_s', 'aeb_brake_first_s', 'fcw_before_brake_s', ...
-  'min_aeb_demand_mps2', 'max_decel_mps2', 'aeb_states', 'failure_warning_s', 'extra_check', 'pass'});
+  'min_aeb_demand_mps2', 'max_decel_mps2', 'aeb_states', 'failure_warning_s', 'extra_check', ...
+  'informational', 'pass'});
 writetable(R, fullfile(res_dir, 'stage10_summary.csv'));
 
 fprintf('\n=== Summary ===\n');
 disp(R(:, {'id', 'collision', 'impact_kmh', 'impact_limit_kmh', 'fcw_before_brake_s', ...
            'min_aeb_demand_mps2', 'max_decel_mps2', 'pass'}));
-fprintf('%d / %d scenarios pass\n', sum(R.pass), height(R));
+gate = ~R.informational;
+fprintf('%d / %d scenarios pass (informational, not counted: %s -> %s)\n', sum(R.pass(gate)), sum(gate), ...
+        strjoin(R.id(~gate), ' '), strjoin(arrayfun(@passfail, R.pass(~gate), 'UniformOutput', false), ' '));
 missing = setdiff(1:13, covered);
 fprintf('AEB transition coverage: %d / 13 (%s)', numel(intersect(1:13, covered)), strjoin(string(covered), ' '));
 if isempty(missing)
@@ -255,12 +258,40 @@ s = scenario('F4', 'False activation: stop-and-go 5-15 km/h, driver follows at 3
 s.drv_mode = 4;
 S(end+1) = s;
 
-% C1: unanticipated cut-in 15 m ahead at 15 m/s closing speed (FCW at braking start)
+% C1: cut-in with the Euro NCAP v1.2 lane-change shape (Safe Driving VA §2.1.4: full lane
+%     change 3.5 m, constant lateral acceleration in two turning arcs). Lateral acceleration
+%     1.5 m/s^2 (the more severe of the two protocol rows) -> 2 * sqrt(3.5 / 1.5) = 3.06 s,
+%     30.6 m at 10 m/s. As in the protocol, the TTC is taken at the end of the lane change:
+%     same end state as the instant-jump version (car 15 m ahead, closing 15 m/s, TTC 1.0 s).
+%     Limit: R152 table at 54 km/h relative speed (30 km/h), as before.
+A_LAT = 1.5;  T_LC = 2 * sqrt(3.5 / A_LAT);  T0 = 0.5;  T_END = T0 + T_LC;
+T = T_END + 7;
+G = drv_inputs('grid', T, 15);
+e = expect('table', 'yes', 'any');
+e.limit_kmh = r152_limit(54);
+S(end+1) = scenario('C1', sprintf('Cut-in, Euro NCAP lane-change shape (a_lat %.1f m/s^2, %.2f s): car at 10 m/s ends 15 m ahead of the ego at 25 m/s', ...
+  A_LAT, T_LC), T, 25, 15 + 15 * T_END, [0 10; 1 10], lane_change(T0, A_LAT, 3.5, T), G, e);
+% C1_jump (informational, SOTIF TC-04 evidence): the car jumps into the lane at once 15 m
+%     ahead (unanticipated cut-in, no lateral motion: a radar needs confirmation time)
 G = drv_inputs('grid', 8, 15);
 e = expect('table', 'yes', 'yes');  e.extra = 'unanticipated';
 e.limit_kmh = r152_limit(54);
-S(end+1) = scenario('C1', 'Unanticipated cut-in: car at 10 m/s appears 15 m ahead (ego 25 m/s)', 8, 25, 30, ...
+s = scenario('C1_jump', 'Unanticipated cut-in (instant jump): car at 10 m/s appears 15 m ahead (ego 25 m/s)', 8, 25, 30, ...
   [0 10; 1 10], [0 3.5; 0.99 3.5; 1.0 0; 8 0], G, e);
+s.info = true;
+S(end+1) = s;
+end
+
+function lat = lane_change(t0, a, w, T)
+% Lateral offset [t y] of a full lane change from y = w to 0 starting at t0 with constant
+% lateral acceleration a in two arcs (accelerate, then decelerate): duration 2 sqrt(w / a).
+tl = 2 * sqrt(w / a);
+t = (0:0.02:T)';
+tau = min(max(t - t0, 0), tl);
+y = w - 0.5 * a * tau.^2;
+k = tau > tl / 2;
+y(k) = 0.5 * a * (tl - tau(k)).^2;
+lat = [t, y];
 end
 
 function e = expect(collision, aeb_brake, fcw)
@@ -272,7 +303,9 @@ end
 function s = scenario(id, desc, T, v_ego0, d0, lead, lat, drv, e)
 s = struct('id', id, 'desc', desc, 'T', T, 'v_ego0', v_ego0, 'd0', d0, 'lead_profile', lead, ...
            'lead_lat', lat, 'drv', drv, 'drv_react', 0, 'brake_decel', -3, 'accel_drv', 1.5, ...
-           'drv_mode', 0, 'drv_brake_on_aeb', -3, 'e', e, 'v_rel_kmh', NaN);
+           'drv_mode', 0, 'drv_brake_on_aeb', -3, 'e', e, 'v_rel_kmh', NaN, ...
+           'obj2_profile', [0 0; 1 0], 'obj2_lat', [0 3.5; 1 3.5], 'obj2_d0', 1000, 'obj2_on', 0, ...
+           'radar_blank_profile', [0 0; 1 0], 'info', false);
 end
 
 function S = empty_scenarios()
@@ -285,7 +318,8 @@ end
 % =========================================================================
 function Y = run_sim(mdl, s)
 vars = {'drv', 'lead_profile', 'lead_lat', 'v_ego0', 'd0', 'drv_react', 'brake_decel', ...
-        'accel_drv', 'drv_mode', 'drv_brake_on_aeb'};
+        'accel_drv', 'drv_mode', 'drv_brake_on_aeb', 'obj2_profile', 'obj2_lat', 'obj2_d0', ...
+        'obj2_on', 'radar_blank_profile'};
 for i = 1:numel(vars)
   assignin('base', vars{i}, s.(vars{i}));
 end
@@ -294,15 +328,17 @@ L = out.aeblog;
 names = {'v_ego', 'v_lead', 'd', 'a_ego', 'a_acc', 'acc_state', 'v_set', 't_gap', 'target_disp', ...
          'tor', 'brake_light', 'acc_fault', 'acc_trans', 'sm02', 'brake_pedal', 'accel_pedal', ...
          'a_plant', 'acc_valid', 'aeb_a_req', 'aeb_state', 'fcw', 'failure_warning', ...
-         'deact_warning', 'aeb_trans', 'ttc', 'a_need', 'in_path', 'a_acc_used'};
+         'deact_warning', 'aeb_trans', 'ttc', 'a_need', 'in_path', 'a_acc_used', ...
+         'v_ego_meas', 'in_path_true'};
 Y = array2table([L.time, L.signals.values], 'VariableNames', [{'t'}, names]);
 Y.acc_force = interp1(s.drv(:, 1), s.drv(:, 16), Y.t, 'previous', 'extrap');
 end
 
 function M = metrics(Y, s, P)
 e = s.e;
-% Collision with an in-path target: first sample with d <= 0 while in path
-hit = find(Y.d <= 0 & Y.in_path > 0.5, 1);
+% Collision with an in-path target: first sample with d <= 0 while the target is in the
+% ego lane (truth lateral position; the sensor in-path flag is not used for the oracle)
+hit = find(Y.d <= 0 & Y.in_path_true > 0.5, 1);
 M.collision = ~isempty(hit);
 if M.collision
   M.impact_kmh = 3.6 * max(Y.v_ego(hit) - Y.v_lead(hit), 0);
@@ -399,9 +435,9 @@ switch s.e.extra
   case 'hysteresis'
     P = aeb_params();
     k = Y.t > 1.6 & Y.t < max(M.fcw_first, 1.6);
-    v_lo = min(Y.v_ego(k));  v_fcw = NaN;
+    v_lo = min([Y.v_ego(k); NaN]);  v_fcw = NaN;
     if ~isnan(M.fcw_first), v_fcw = Y.v_ego(at(M.fcw_first)); end
-    ok = v_lo > P.V_OFF && v_fcw < P.V_ON && ~isnan(M.brake_first) && ~M.collision;
+    ok = ~isnan(v_lo) && ~isnan(v_fcw) && v_lo > P.V_OFF && v_fcw < P.V_ON && ~isnan(M.brake_first) && ~M.collision;
     txt = sprintf('speed before the threat %.2f km/h (between %.0f and %.0f), FCW at %.2f km/h, AEB braking: %s', ...
                   3.6 * v_lo, 3.6 * P.V_OFF, 3.6 * P.V_ON, 3.6 * v_fcw, passfail(ok));
   case 'stop_and_go'
@@ -451,20 +487,40 @@ f5 = aeb_threat(25, 24, 13.75, 1, 1, z6);
 U(end+1) = ut('AEB-011: no FCW at 1.0 s steady following', ~f4, 'no FCW');
 U(end+1) = ut('AEB-011: FCW at 0.55 s while closing 1 m/s', f5, 'FCW');
 % Input check: debounce
-st = zeros(3, 1); fl = false(1, 4);
+st = zeros(6, 1); fl = false(1, 4);
 for k = 1:4
-  [fl(k), ~, st] = aeb_input_check(25, 0, 50, 1, 1, 1, st);
+  [fl(k), ~, st] = aeb_input_check(25, 0, 50, 1, 1, 1, 1, st);
 end
-[fl5, ok5, ~] = aeb_input_check(25, 0, 50, 1, 1, 0, st);
+[fl5, ok5, ~] = aeb_input_check(25, 0, 50, 1, 1, 0, 1, st);
 U(end+1) = ut('Input check: sensor failure after 3 samples, cleared', isequal(fl, [false false true true]) && ~fl5 && ok5, ...
               sprintf('%d %d %d %d / %d', fl, fl5));
 % Input check: implausible sample blocks at once (before the failure debounce)
-st = zeros(3, 1);
-[~, ~, st] = aeb_input_check(25, 0, 50, 1, 1, 0, st);
-[fj, okj, ~] = aeb_input_check(99, 0, 50, 1, 1, 0, st);
-[~, okr, ~] = aeb_input_check(27, 0, 50, 1, 1, 0, st);       % +2 m/s in 20 ms = 100 m/s^2
+st = zeros(6, 1);
+[~, ~, st] = aeb_input_check(25, 0, 50, 1, 1, 0, 1, st);
+[fj, okj, ~] = aeb_input_check(99, 0, 50, 1, 1, 0, 1, st);
+[~, okr, ~] = aeb_input_check(27, 0, 50, 1, 1, 0, 1, st);       % +2 m/s in 20 ms = 100 m/s^2
 U(end+1) = ut('Input check: out-of-range / speed-jump sample not ok at once', ~fj && ~okj && ~okr, ...
               'sample_ok = false on the first bad sample, no failure yet');
+% Stage 11b: stationary target with noise; debounce per new radar scan
+st = zeros(6, 1);  f = false;  okall = true;
+for k = 1:12
+  [fk, ok, st] = aeb_input_check(25, -0.3, 50, 1, 1, 0, double(mod(k, 4) == 1), st);
+  f = f || fk;  okall = okall && ok;
+end
+U(end+1) = ut('Input check: stationary target, v_target -0.3 m/s (>= -0.5 tolerance)', ~f && okall, ...
+              sprintf('fault %d, all samples ok %d', f, okall));
+st = zeros(6, 1);  fl = false(1, 12);  okk = false(1, 12);
+for k = 1:12
+  [fl(k), okk(k), st] = aeb_input_check(25, -0.6, 50, 1, 1, 0, double(mod(k, 4) == 1), st);
+end
+U(end+1) = ut('Input check: failure after 3 bad NEW scans (not 3 steps); bad scan held as not ok', ...
+              ~any(fl(1:8)) && fl(9) && ~any(okk), sprintf('failure at step %d (scans at steps 1, 5, 9)', find(fl, 1)));
+st = zeros(6, 1);  f = false;
+v = 25 - 0.17 * (0:20);  v(6) = v(6) - 0.2;                 % braking 8.5 m/s^2, one noisy step
+for k = 1:numel(v)
+  [fk, ~, st] = aeb_input_check(v(k), 0, 50, 1, 1, 0, 1, st);  f = f || fk;
+end
+U(end+1) = ut('Input check: ego-speed rate over the elapsed time, one noisy step while braking does not latch', ~f, sprintf('failure %d', f));
 % Deactivation
 st = zeros(3, 1); r = false;
 seq = [1 0 0 1 0];                               % two presses at 25 m/s

@@ -38,9 +38,10 @@ P.DEMAND_FB     = -9.0;          % m/s^2, full braking (brake capability)
 P.KICKDOWN      = 0.9;           % accelerator pedal position for kick-down
 
 % --- Failure warning (AEB-009) -------------------------------------------------
-P.CHECK_DEBOUNCE = 3;            % samples of invalid input before a failure
+P.CHECK_DEBOUNCE = 3;            % invalid steps (ego / sensor) or invalid NEW radar scans (target) before a failure
 P.V_MAX_PLAUS   = 70;            % m/s
 P.D_MAX_PLAUS   = 300;           % m
+P.V_TGT_MIN     = -0.5;          % m/s, min plausible target speed (stationary target + noise, ~8 sigma)
 P.DV_MAX_PLAUS  = 15;            % m/s^2, max plausible change of the ego speed
 
 % --- Deactivation (AEB-001, R152 §5.4.1.2, §5.4.1.4) --------------------------

@@ -4,6 +4,7 @@ function build_aeb(part)
 %   simulink/aeb_controller.slx  FCW + AEB, separate function (AEB-001..AEB-011, UN R152)
 %     In : 1 v_ego  2 v_target  3 distance  4 target_valid  5 target_in_path
 %          6 meas_fresh  7 accel_pos  8 indicator  9 aeb_off_btn  10 sensor_fault
+%          11 meas_new (1 = new radar measurement this step, Stage 11b)
 %     Out: 1 aeb_a_req (0 / -5 / -9 m/s^2)  2 aeb_state (0 ARMED, 1 FCW, 2 PARTIAL,
 %          3 FULL, 4 INTERRUPTED, 5 FAULT, 6 DEACTIVATED)  3 fcw_acoustic  4 fcw_optical
 %          5 failure_warning  6 deact_warning  7 trans_id (A01..A13)  8 ttc  9 a_need
@@ -20,7 +21,10 @@ function build_aeb(part)
 %     drv_react, brake_decel, accel_drv, drv_mode (0 none, 1 kick-down + lane change
 %     after FCW, 2 indicator + lane change after AEB braking starts, 3 driver brakes
 %     when AEB brakes), drv_brake_on_aeb (m/s^2), slope_profile [t rad], PLANT_MODEL.
-%     Logs aeblog (28 signals).
+%     Logs aeblog (30 signals).
+%     Stage 11b: forward sensor variant (SENSOR_MODEL 1 IDEAL, 2 RADAR, slb_add_sensor_variant),
+%     second object obj2_profile [t v], obj2_lat [t y], obj2_d0, obj2_on, radar test input
+%     radar_blank_profile [t 0/1], radar_seed, radar_az_scale; logs radarlog (16 signals).
 %
 %   Requirement links from aeb_trace_map.m (the arbitration links are in
 %   vehicle_trace_map.m since Stage 11a).
@@ -55,7 +59,7 @@ set_param(mdl, 'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', ...
           'FixedStep', num2str(P.DT), 'StopTime', '60');
 
 in_names = {'v_ego', 'v_target', 'distance', 'target_valid', 'target_in_path', 'meas_fresh', ...
-            'accel_pos', 'indicator', 'aeb_off_btn', 'sensor_fault'};
+            'accel_pos', 'indicator', 'aeb_off_btn', 'sensor_fault', 'meas_new'};
 for i = 1:numel(in_names)
   y = 30 + 50 * (i - 1);
   add_block('simulink/Sources/In1', [mdl '/' in_names{i}], ...
@@ -70,16 +74,16 @@ end
 
 % --- Subsystems --------------------------------------------------------------
 s = new_subsystem(mdl, 'Input_Check', [200, 30, 350, 200], ...
-  {'v_ego', 'v_target', 'distance', 'target_valid', 'meas_fresh', 'sensor_fault'}, {'fault', 'sample_ok'});
+  {'v_ego', 'v_target', 'distance', 'target_valid', 'meas_fresh', 'sensor_fault', 'meas_new'}, {'fault', 'sample_ok'});
 add_mfun([s '/check'], [180, 60, 340, 220], strjoin({
-  'function [fault, sample_ok] = check(v_ego, v_tgt, d, valid, fresh, sensor_fault)'
+  'function [fault, sample_ok] = check(v_ego, v_tgt, d, valid, fresh, sensor_fault, new_meas)'
   '% AEB-009 failure detection (aeb_input_check.m); sample_ok blocks the start of'
   '% FCW / braking on an implausible sample before the failure is debounced.'
   'persistent st'
-  'if isempty(st), st = zeros(3, 1); end'
-  '[fault, sample_ok, st] = aeb_input_check(v_ego, v_tgt, d, valid, fresh, sensor_fault, st);'
+  'if isempty(st), st = zeros(6, 1); end'
+  '[fault, sample_ok, st] = aeb_input_check(v_ego, v_tgt, d, valid, fresh, sensor_fault, new_meas, st);'
   }, newline));
-wire_in(s, {'v_ego', 'v_target', 'distance', 'target_valid', 'meas_fresh', 'sensor_fault'}, 'check');
+wire_in(s, {'v_ego', 'v_target', 'distance', 'target_valid', 'meas_fresh', 'sensor_fault', 'meas_new'}, 'check');
 link(s, 'check/1', 'fault/1');
 link(s, 'check/2', 'sample_ok/1');
 
@@ -165,6 +169,7 @@ L = @(a, b) link(mdl, a, b);
 L('v_ego/1', 'Input_Check/1');      L('v_target/1', 'Input_Check/2');
 L('distance/1', 'Input_Check/3');   L('target_valid/1', 'Input_Check/4');
 L('meas_fresh/1', 'Input_Check/5'); L('sensor_fault/1', 'Input_Check/6');
+L('meas_new/1', 'Input_Check/7');
 L('v_ego/1', 'Threat_Assessment/1');    L('v_target/1', 'Threat_Assessment/2');
 L('distance/1', 'Threat_Assessment/3'); L('target_valid/1', 'Threat_Assessment/4');
 L('target_in_path/1', 'Threat_Assessment/5');
@@ -294,8 +299,16 @@ set_param(mdl, 'InitFcn', sprintf([ ...
   'if ~exist(''accel_drv'', ''var''), accel_drv = 1.5; end\n' ...
   'if ~exist(''drv_mode'', ''var''), drv_mode = 0; end\n' ...
   'if ~exist(''drv_brake_on_aeb'', ''var''), drv_brake_on_aeb = -3; end\n' ...
-  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n']));
-set_param(mdl, 'PreLoadFcn', 'if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end');
+  'if ~exist(''slope_profile'', ''var''), slope_profile = [0 0; 1 0]; end\n' ...
+  'if ~exist(''obj2_profile'', ''var''), obj2_profile = [0 0; 1 0]; end\n' ...
+  'if ~exist(''obj2_lat'', ''var''), obj2_lat = [0 3.5; 1 3.5]; end\n' ...
+  'if ~exist(''obj2_d0'', ''var''), obj2_d0 = 1000; end\n' ...
+  'if ~exist(''obj2_on'', ''var''), obj2_on = 0; end\n' ...
+  'if ~exist(''radar_blank_profile'', ''var''), radar_blank_profile = [0 0; 1 0]; end\n' ...
+  'if ~exist(''radar_seed'', ''var''), radar_seed = 1; end\n' ...
+  'if ~exist(''radar_az_scale'', ''var''), radar_az_scale = 1; end\n']));
+set_param(mdl, 'PreLoadFcn', ['if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end; ' ...
+                              'if ~exist(''SENSOR_MODEL'', ''var''), SENSOR_MODEL = 1; end']);
 dt = num2str(P.DT);
 
 add_block('simulink/Sources/From Workspace', [mdl '/driver_inputs'], 'VariableName', 'drv', ...
@@ -309,22 +322,57 @@ add_block('simulink/Sources/From Workspace', [mdl '/lead_lateral'], 'VariableNam
           'SampleTime', dt, 'Interpolate', 'on', 'OutputAfterFinalValue', 'Holding final value', ...
           'Position', [20, 920, 110, 950]);
 
-add_mfun([mdl '/sensor_and_faults'], [300, 820, 470, 980], strjoin({
-  'function [v_ego_m, v_lead_m, d_m, acc_valid, aeb_valid, in_path, fresh] = sensor_and_faults(v_ego, v_lead, d, fault_mode, lead_lat, ego_lat)'
-  '% Ideal target object (no radar model before Stage 11) + simple lateral model + ACC input faults.'
-  '% in_path: target lateral offset from the ego lane centre below 1.5 m.'
-  '% ACC follows only in-path targets (stand-in for target selection, Stage 11).'
-  'v_ego_m = v_ego; v_lead_m = v_lead; d_m = d;'
-  'in_path = double(abs(lead_lat - ego_lat) < 1.5);'
-  'aeb_valid = double(d >= 0 && d < 250);'
-  'acc_valid = double(aeb_valid > 0.5 && in_path > 0.5);'
-  'fresh = 1;'
+add_mfun([mdl '/sensor_and_faults'], [300, 820, 470, 1100], strjoin({
+  'function [v_ego_m, v_lead_m, d_m, acc_valid, aeb_valid, in_path, fresh] = sensor_and_faults(v_ego_s, d_s, v_s, y_s, valid_s, fresh_s, d_alt, v_alt, y_alt, valid_alt, fault_mode)'
+  '% Forward sensor output (Sensor variant: IDEAL or RADAR) + fault injection.'
+  '% in_path: lateral offset of the target below 1.5 m (IDEAL: object 1; RADAR: the target'
+  '% chosen by the radar target selection, already in path). ACC follows only in-path targets.'
+  '% fault_mode 1: ego speed out of range (99 m/s)       2: stale measurements (fresh = 0)'
+  '%            3: target data frozen, sensor alive (SG-06) 4: distance corrupted +20 m (SG-06)'
+  '%            5: swapped target: data of the other track reported as the in-path target (SG-06)'
+  'persistent frz'
+  'if isempty(frz), frz = zeros(3, 1); end'
+  'v_ego_m = v_ego_s;  v_lead_m = v_s;  d_m = d_s;  y = y_s;  valid = valid_s;  fresh = fresh_s;'
   'if fault_mode == 1'
   '  v_ego_m = 99;'
   'elseif fault_mode == 2'
   '  fresh = 0;'
+  'elseif fault_mode == 3'
+  '  d_m = frz(1);  v_lead_m = frz(2);  y = frz(3);'
+  'elseif fault_mode == 4'
+  '  d_m = d_s + 20;'
+  'elseif fault_mode == 5 && valid_alt > 0.5'
+  '  d_m = d_alt;  v_lead_m = v_alt;  y = 0;  valid = 1;'
   'end'
+  'if fault_mode ~= 3'
+  '  frz = [d_s; v_s; y_s];'
+  'end'
+  'in_path = double(valid > 0.5 && abs(y) < 1.5);'
+  'aeb_valid = double(valid > 0.5 && d_m >= 0);'
+  'acc_valid = double(aeb_valid > 0.5 && in_path > 0.5);'
   }, newline));
+
+% --- Forward sensor (Stage 11b): IDEAL / RADAR variant, second object, radar test input ---
+slb_add_sensor_variant(mdl, 'Sensor', [200, 1150, 260, 1450]);
+add_block('simulink/Sources/Constant', [mdl '/lead_present'], 'Value', '1', 'SampleTime', dt, ...
+          'Position', [20, 1000, 50, 1020]);
+add_block('simulink/Sources/From Workspace', [mdl '/obj2_speed'], 'VariableName', 'obj2_profile', ...
+          'SampleTime', dt, 'Interpolate', 'on', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [20, 1050, 110, 1080]);
+add_block('simulink/Sources/From Workspace', [mdl '/obj2_lateral'], 'VariableName', 'obj2_lat', ...
+          'SampleTime', dt, 'Interpolate', 'on', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [20, 1110, 110, 1140]);
+add_block('simulink/Sources/Constant', [mdl '/obj2_present'], 'Value', 'obj2_on', 'SampleTime', dt, ...
+          'Position', [20, 1170, 50, 1190]);
+add_block('simulink/Sources/From Workspace', [mdl '/radar_blank'], 'VariableName', 'radar_blank_profile', ...
+          'SampleTime', dt, 'Interpolate', 'off', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [20, 1230, 110, 1260]);
+add_block('simulink/Math Operations/Sum', [mdl '/y1'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
+          'Position', [140, 960, 160, 990]);
+add_block('simulink/Math Operations/Sum', [mdl '/y2'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
+          'Position', [140, 1110, 160, 1140]);
+add_block('simulink/Math Operations/Sum', [mdl '/dist2'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
+          'Position', [140, 1050, 160, 1080]);
 
 add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
   'function [brake_pedal, accel_pedal, a_brake, a_accel, accel_pos, indicator, ego_lat] = driver_model(tor, fcw, aeb_braking, brake_cmd, accel_cmd, accel_pos_cmd, indicator_cmd, v_ego, v_lead, d, drv_react, brake_decel, accel_drv, drv_mode, drv_brake_on_aeb)'
@@ -390,6 +438,7 @@ add_block('simulink/Sources/From Workspace', [mdl '/slope'], 'VariableName', 'sl
           'SampleTime', dt, 'Interpolate', 'on', 'OutputAfterFinalValue', 'Holding final value', ...
           'Position', [1150, 690, 1230, 720]);
 add_dti(mdl, 'Int_xl', [160, 900, 200, 940], 'd0', '', '');
+add_dti(mdl, 'Int_x2', [80, 1050, 110, 1080], 'obj2_d0', '', '');
 add_block('simulink/Math Operations/Sum', [mdl '/dist'], 'Inputs', '+-', 'IconShape', 'rectangular', ...
           'Position', [230, 890, 260, 950]);
 
@@ -407,7 +456,7 @@ end
 add_block('simulink/Logic and Bit Operations/Compare To Constant', [mdl '/aeb_braking'], ...
           'relop', '<', 'const', '0', 'OutDataTypeStr', 'boolean', 'Position', [1000, 1150, 1050, 1180]);
 
-add_block('simulink/Signal Routing/Mux', [mdl '/log_mux'], 'Inputs', '28', 'Position', [2050, 100, 2055, 1300]);
+add_block('simulink/Signal Routing/Mux', [mdl '/log_mux'], 'Inputs', '30', 'Position', [2050, 100, 2055, 1300]);
 add_block('simulink/Sinks/To Workspace', [mdl '/aeblog'], 'VariableName', 'aeblog', ...
           'SaveFormat', 'Structure With Time', 'SampleTime', dt, 'MaxDataPoints', 'inf', ...
           'Position', [2100, 685, 2170, 715]);
@@ -417,12 +466,34 @@ L = @(a, b) link(mdl, a, b);
 L('driver_inputs/1', 'drv_demux/1');
 L('lead_speed/1', 'Int_xl/1');
 L('Int_xl/1', 'dist/1');  L('Plant/2', 'dist/2');
-L('Plant/1', 'sensor_and_faults/1');
-L('lead_speed/1', 'sensor_and_faults/2');
-L('dist/1', 'sensor_and_faults/3');
-L('drv_demux/10', 'sensor_and_faults/4');
-L('lead_lateral/1', 'sensor_and_faults/5');
-L('driver_model/7', 'sensor_and_faults/6');
+% truth -> Sensor: v_ego d1 v1 y1 p1 d2 v2 y2 p2 blank
+L('lead_lateral/1', 'y1/1');   L('driver_model/7', 'y1/2');
+L('obj2_speed/1', 'Int_x2/1');
+L('Int_x2/1', 'dist2/1');      L('Plant/2', 'dist2/2');
+L('obj2_lateral/1', 'y2/1');   L('driver_model/7', 'y2/2');
+sens_in = {'Plant/1', 'dist/1', 'lead_speed/1', 'y1/1', 'lead_present/1', 'dist2/1', ...
+           'obj2_speed/1', 'y2/1', 'obj2_present/1', 'radar_blank/1'};
+for i = 1:numel(sens_in)
+  L(sens_in{i}, sprintf('Sensor/%d', i));
+end
+% Sensor -> sensor_and_faults: v_ego d v y valid fresh | d_alt v_alt y_alt valid_alt | fault_mode
+saf_in = {'Sensor/1', 'Sensor/2', 'Sensor/3', 'Sensor/4', 'Sensor/5', 'Sensor/6', ...
+          'Sensor/8', 'Sensor/9', 'Sensor/10', 'Sensor/11', 'drv_demux/10'};
+for i = 1:numel(saf_in)
+  L(saf_in{i}, sprintf('sensor_and_faults/%d', i));
+end
+% radarlog: 1 v_ego_m 2 d_sel 3 v_sel 4 y_sel 5 valid_sel 6 fresh 7 sel_id 8 d_alt 9 v_alt
+%           10 y_alt 11 valid_alt 12 n_conf | truth 13 d1 14 y1 15 d2 16 y2
+add_block('simulink/Signal Routing/Mux', [mdl '/radar_mux'], 'Inputs', '16', 'Position', [2050, 1400, 2055, 1800]);
+add_block('simulink/Sinks/To Workspace', [mdl '/radarlog'], 'VariableName', 'radarlog', ...
+          'SaveFormat', 'Structure With Time', 'SampleTime', dt, 'MaxDataPoints', 'inf', ...
+          'Position', [2100, 1585, 2170, 1615]);
+for i = 1:12
+  L(sprintf('Sensor/%d', i), sprintf('radar_mux/%d', i));
+end
+L('dist/1', 'radar_mux/13');  L('y1/1', 'radar_mux/14');
+L('dist2/1', 'radar_mux/15'); L('y2/1', 'radar_mux/16');
+L('radar_mux/1', 'radarlog/1');
 
 % ACC (14 inputs, as Stage 9)
 L('sensor_and_faults/1', 'ACC_ECU_v2/1');
@@ -447,6 +518,8 @@ L('driver_model/5', 'AEB_ECU/7');
 L('driver_model/6', 'AEB_ECU/8');
 L('drv_demux/13', 'AEB_ECU/9');
 L('drv_demux/14', 'AEB_ECU/10');
+L('Sensor/13', 'AEB_ECU/11');
+L('Sensor/13', 'ACC_ECU_v2/15');
 
 % Driver model: tor fcw aeb_braking brake accel accel_pos indicator
 L('ACC_ECU_v2/6', 'tor_delay/1');     L('tor_delay/1', 'driver_model/1');
@@ -473,12 +546,19 @@ L('slope/1', 'Plant/8');
 %      10 tor 11 brake_light 12 acc_fault 13 acc_trans 14 sm02 15 brake_pedal 16 accel_pedal
 %      17 a_plant 18 acc_valid 19 aeb_a_req 20 aeb_state 21 fcw 22 failure_warning
 %      23 deact_warning 24 aeb_trans 25 ttc 26 a_need 27 in_path 28 a_acc_used
+%      29 v_ego_meas (speed seen by the controllers) 30 in_path_true (|y1| < 1.5 m, truth)
 srcs = {'Plant/1', 'lead_speed/1', 'dist/1', 'Plant/3', 'ACC_ECU_v2/1', 'ACC_ECU_v2/2', ...
         'ACC_ECU_v2/3', 'ACC_ECU_v2/4', 'ACC_ECU_v2/5', 'ACC_ECU_v2/6', 'ACC_ECU_v2/7', ...
         'ACC_ECU_v2/8', 'ACC_ECU_v2/9', 'ACC_ECU_v2/10', 'driver_model/1', 'driver_model/2', ...
         'Plant/4', 'sensor_and_faults/4', 'AEB_ECU/1', 'AEB_ECU/2', 'AEB_ECU/3', ...
         'AEB_ECU/5', 'AEB_ECU/6', 'AEB_ECU/7', 'AEB_ECU/8', 'AEB_ECU/9', 'sensor_and_faults/6', ...
-        'Plant/5'};
+        'Plant/5', 'sensor_and_faults/1', 'in_path_true/1'};
+add_block('simulink/Math Operations/Abs', [mdl '/abs_y1'], 'Position', [1900, 1250, 1930, 1280]);
+add_block('simulink/Logic and Bit Operations/Compare To Constant', [mdl '/in_path_cmp'], ...
+          'relop', '<', 'const', '1.5', 'OutDataTypeStr', 'boolean', 'Position', [1960, 1250, 2010, 1280]);
+add_block('simulink/Signal Attributes/Data Type Conversion', [mdl '/in_path_true'], ...
+          'OutDataTypeStr', 'double', 'Position', [2030, 1250, 2070, 1280]);
+L('y1/1', 'abs_y1/1');  L('abs_y1/1', 'in_path_cmp/1');  L('in_path_cmp/1', 'in_path_true/1');
 for i = 1:numel(srcs)
   L(srcs{i}, sprintf('log_mux/%d', i));
 end

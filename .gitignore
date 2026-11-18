@@ -17,3 +17,9 @@ results/*_webots.txt
 
 # Transient scenario file written by tests/stage6_run_all.m during a run
 scenarios/current.json
+
+# Stage 11b per-seed traces and plots (~360 MB): kept locally, reproducible exactly with
+# stage11b_run(20) (seeded radar noise, radar_rng.m). Per-seed summaries stay in Git.
+results/stage11b/seed*/*
+!results/stage11b/seed*/*summary.csv
+!results/stage11b/seed*/*unit_tests.csv

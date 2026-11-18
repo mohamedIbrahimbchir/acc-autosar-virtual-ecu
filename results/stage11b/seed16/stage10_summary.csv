@@ -1,0 +1,46 @@
+id,description,collision,impact_kmh,impact_limit_kmh,fcw_first_s,aeb_brake_first_s,fcw_before_brake_s,min_aeb_demand_mps2,max_decel_mps2,aeb_states,failure_warning_s,extra_check,informational,pass
+R_10,"R152 stationary target, 10 km/h",0,0,0,2.26,3.26,1,-9,8.51394442187148,0 1 2 3,0,"-",0,1
+R_15,"R152 stationary target, 15 km/h",0,0,0,2.26,3.26,1,-9,8.7737530147944,0 1 2 3,0,"-",0,1
+R_20,"R152 stationary target, 20 km/h",0,0,0,2.1,3.12,1.02,-5,4.98985729840485,0 1 2,0,"-",0,1
+R_25,"R152 stationary target, 25 km/h",0,0,0,2.04,3.04,1,-9,8.91867652557758,0 1 2 3,0,"-",0,1
+R_30,"R152 stationary target, 30 km/h",0,0,0,1.88,2.82,0.94,-5,4.9975544080221,0 1 2,0,"-",0,1
+R_35,"R152 stationary target, 35 km/h",0,0,0,1.74,2.76,1.02,-5,4.99809120862737,0 1 2,0,"-",0,1
+R_40,"R152 stationary target, 40 km/h",0,0,0,1.6,2.6,1,-5,4.99816929020387,0 1 2,0,"-",0,1
+R_42,"R152 stationary target, 42 km/h",0,0,0,1.54,2.56,1.02,-5,4.99817741071295,0 1 2,0,"-",0,1
+R_45,"R152 stationary target, 45 km/h",0,0,15,1.38,2.32,0.94,-5,4.99782591162252,0 1 2,0,"-",0,1
+R_50,"R152 stationary target, 50 km/h",0,0,25,1.24,2.26,1.02,-5,4.99800417625429,0 1 2,0,"-",0,1
+R_55,"R152 stationary target, 55 km/h",0,0,30,1.1,2.1,1,-5,4.99785406440693,0 1 2,0,"-",0,1
+R_60,"R152 stationary target, 60 km/h",0,0,35,0.96,1.88,0.92,-5,4.99758066655453,0 1 2,0,"-",0,1
+R_M30,"R152 moving target 20 km/h, subject 30 km/h",0,0,0,2.26,3.26,1,-9,8.65484917182192,0 1 2 3,0,"-",0,1
+R_M60,"R152 moving target 20 km/h, subject 60 km/h",0,0,0,1.6,2.6,1,-5,4.99496175373713,0 1 2,0,"-",0,1
+S1,"Constant lead 20 m/s, v_set 25",0,0,NaN,NaN,NaN,NaN,0,1.3728032022192,0,0,"-",0,1
+S2,"Lead brakes 25 -> 5 m/s at -5 m/s^2",0,0,NaN,20.76,21.58,0.82,-5,4.99459704398017,0 1 2,0,"S2: AEB partial braking (min demand -5.0 m/s^2, partial only), no collision: PASS",0,1
+S3,"Lead accelerates 20 -> 30 m/s, v_set 25",0,0,NaN,NaN,NaN,NaN,0,0.0172553851868809,0,0,"-",0,1
+S4,"Approaching slower car: lead 15 m/s, 200 m ahead, ego 25",0,0,NaN,NaN,NaN,NaN,0,1.80337309962819,0,0,"-",0,1
+S5,"Set-speed change 25 -> 18 -> 28, no lead in range",0,0,NaN,NaN,NaN,NaN,0,2.31676164617409,0,0,"-",0,1
+S6_10,"S1 with t_gap = 1.0 s",0,0,NaN,NaN,NaN,NaN,0,0.99430807606535,0,0,"AEB-011: no FCW in steady following at 1.0 s (min time gap 1.25 s): PASS",0,1
+S6_18,"S1 with t_gap = 1.8 s",0,0,NaN,NaN,NaN,NaN,0,1.3728032022192,0,0,"-",0,1
+S6_25,"S1 with t_gap = 2.5 s (t_gap 2.5 s -> 2.2 s, v2 set)",0,0,NaN,NaN,NaN,NaN,0,2.77674914918958,0,0,"-",0,1
+S7,"Cut-in: lead 20 m/s appears 15 m ahead of ego at 25 m/s",0,0,NaN,0.16,NaN,NaN,0,3.7502845145766,0 1,0,"AEB-010: FCW at 0.16 s, time gap < 0.5 s at 0.52 s, AEB braking: no, collision 0: PASS",0,1
+T1,"Activation, SET/+/-/CANCEL/RESUME, gap, main switch",0,0,NaN,NaN,NaN,NaN,0,0.0085455187663458,0,0,"-",0,1
+T2,"LSRA: SET below v_low inhibited, accepted above",0,0,NaN,NaN,NaN,NaN,0,0.044656254926419,0,0,"-",0,1
+T3,"Brake override (braking and accelerating ACC), RESUME",0,0,NaN,NaN,NaN,NaN,0,2.85476036044088,0,0,"-",0,1
+T4,"Accelerator override: no ACC braking while pressed",0,0,NaN,NaN,NaN,NaN,0,3.93558031517833,0,0,"-",0,1
+T5,"SM-01 faults while ACTIVE (range, freshness)",0,0,NaN,NaN,NaN,NaN,0,1.3728032022192,0 5,1.92,"-",0,1
+T6,"Lead brakes -8 m/s^2 to stop, driver reacts to TOR after 1.0 s",0,0,NaN,5.42,5.64,0.22,-9,8.99354745633861,0 1 3,0,"-",0,1
+T7,"Lead brakes -8 m/s^2 to stop, driver passive, with AEB",0,0,NaN,5.42,5.64,0.22,-9,8.99261795642782,0 1 3,0,"-",0,1
+F1,"False activation: slower car (10 m/s) leaves the lane",0,0,NaN,NaN,NaN,NaN,0,1.72252784426691e-17,0,0,"-",0,1
+F2,"False activation: stationary car in the adjacent lane",0,0,NaN,NaN,NaN,NaN,0,1.72252784426691e-17,0,0,"-",0,1
+F3,"Steady following at 1.0 s time gap, ACC off",0,0,NaN,NaN,NaN,NaN,0,1.72252784426691e-17,0,0,"AEB-011: no FCW in steady following at 1.0 s (min time gap 1.00 s): PASS",0,1
+I1,"Kick-down during FCW interrupts AEB, driver changes lane",0,0,NaN,1.24,NaN,NaN,0,0,0 1 4,0,"FCW -> INTERRUPTED (A08) by kick-down, no braking while interrupted: PASS",0,1
+I2,"Indicator during AEB braking interrupts AEB, driver changes lane",0,0,NaN,1.24,2.26,1.02,-5,3.78722460259181,0 1 2 4,0,"BRAKING -> INTERRUPTED (A09) by indicator: PASS",0,1
+I3,"Driver brakes -3 m/s^2 during AEB braking (AEB keeps braking)",0,0,NaN,1.6,2.6,1,-5,4.99849682726727,0 1 2,0,"driver brakes -3 m/s^2: AEB not interrupted, plant request = min(AEB, driver): PASS",0,1
+I4,"Driver brakes -9 m/s^2 during AEB braking (driver takes over via min)",0,0,NaN,1.6,2.6,1,-5,8.99666831456392,0 1 2,0,"driver brakes -9 m/s^2: AEB not interrupted, plant request = min(AEB, driver): PASS",0,1
+X1,"AEB sensor failure and stale data: failure warning, no braking",0,0,NaN,NaN,NaN,NaN,0,1.72252784426691e-17,0 5,4.92,"failure warning during both faults, FAULT <-> OPERATIONAL: PASS",0,1
+D1,"Deactivation: refused at 90 km/h, accepted below 10 km/h (2 presses)",0,0,NaN,NaN,NaN,NaN,0,2.99920283886012,0 6,0,"refused at 90 km/h, accepted at 3.8 km/h, warning on: PASS",0,1
+V1,"ACC-V-004: ACC request forced to -9 m/s^2, achieved >= -5",0,0,NaN,NaN,NaN,NaN,0,4.99279485094865,0,0,"ACC forced to -9: arbitration output min -5.00, achieved min -4.99 m/s^2 (>= -5): PASS",0,1
+R_8,"AEB-004: stationary target at 8 km/h (activation threshold)",0,0,0,2.1,3.12,1.02,-9,8.2462283090699,0 1 2 3,0,"-",0,1
+H1,"AEB-004 hysteresis: armed at 12 km/h, slowed to 7 km/h, stationary target",0,0,NaN,11.9,12.86,0.959999999999999,-9,8.09364295060706,0 1 2 3,0,"speed before the threat 7.03 km/h (between 6 and 8), FCW at 7.03 km/h, AEB braking: PASS",0,1
+F4,"False activation: stop-and-go 5-15 km/h, driver follows at 3 m + 1.5 s",0,0,NaN,NaN,NaN,NaN,0,0.528743433199323,0,0,"ego 5.1-15.0 km/h (crosses 6 / 8), min gap 5.2 m, min time gap 2.20 s, FCW no, AEB braking no: PASS",0,1
+C1,"Cut-in, Euro NCAP lane-change shape (a_lat 1.5 m/s^2, 3.06 s): car at 10 m/s ends 15 m ahead of the ego at 25 m/s",0,0,30,2.4,2.56,0.16,-9,8.98258244252525,0 1 3,0,"-",0,1
+C1_jump,"Unanticipated cut-in (instant jump): car at 10 m/s appears 15 m ahead (ego 25 m/s)",1,33.9588312284804,30,1.24,1.24,0,-9,8.94968908781182,0 3,0,"ARMED -> FULL (A02), FCW at braking start (1.24 / 1.24 s): PASS",1,0
