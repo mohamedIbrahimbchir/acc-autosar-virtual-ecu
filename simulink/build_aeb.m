@@ -25,6 +25,14 @@ function build_aeb(part)
 %     Stage 11b: forward sensor variant (SENSOR_MODEL 1 IDEAL, 2 RADAR, slb_add_sensor_variant),
 %     second object obj2_profile [t v], obj2_lat [t y], obj2_d0, obj2_on, radar test input
 %     radar_blank_profile [t 0/1], radar_seed, radar_az_scale; logs radarlog (16 signals).
+%     Stage 11c: harness-level fault injection hf_profile [t a_mode a_val tor_block pedal_block
+%     aeb_block] (block harness_faults, between the ECUs and the plant / driver; controllers
+%     untouched): a_mode 0 pass, 1 ACC request replaced by a_val, 2 ACC request frozen at its
+%     value at the fault onset, 3 ACC request scaled by a_val; tor_block 1 = takeover request
+%     not delivered to the driver (HMI fault); pedal_block 1 = brake-pedal signal to ACC lost
+%     (ESC still sees the pedal); aeb_block 1 = AEB request not applied (AEB not credited,
+%     HARA A-04). drv_react = driver reaction time to the takeover request in s (0 = no
+%     reaction; 1 = the 1.0 s of the Stage 9/10 tests). Logs hflog (4 signals).
 %
 %   Requirement links from aeb_trace_map.m (the arbitration links are in
 %   vehicle_trace_map.m since Stage 11a).
@@ -306,7 +314,8 @@ set_param(mdl, 'InitFcn', sprintf([ ...
   'if ~exist(''obj2_on'', ''var''), obj2_on = 0; end\n' ...
   'if ~exist(''radar_blank_profile'', ''var''), radar_blank_profile = [0 0; 1 0]; end\n' ...
   'if ~exist(''radar_seed'', ''var''), radar_seed = 1; end\n' ...
-  'if ~exist(''radar_az_scale'', ''var''), radar_az_scale = 1; end\n']));
+  'if ~exist(''radar_az_scale'', ''var''), radar_az_scale = 1; end\n' ...
+  'if ~exist(''hf_profile'', ''var''), hf_profile = [0 0 0 0 0 0; 1 0 0 0 0 0]; end\n']));
 set_param(mdl, 'PreLoadFcn', ['if ~exist(''PLANT_MODEL'', ''var''), PLANT_MODEL = 2; end; ' ...
                               'if ~exist(''SENSOR_MODEL'', ''var''), SENSOR_MODEL = 1; end']);
 dt = num2str(P.DT);
@@ -377,7 +386,11 @@ add_block('simulink/Math Operations/Sum', [mdl '/dist2'], 'Inputs', '+-', 'IconS
 add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
   'function [brake_pedal, accel_pedal, a_brake, a_accel, accel_pos, indicator, ego_lat] = driver_model(tor, fcw, aeb_braking, brake_cmd, accel_cmd, accel_pos_cmd, indicator_cmd, v_ego, v_lead, d, drv_react, brake_decel, accel_drv, drv_mode, drv_brake_on_aeb)'
   '% Scenario pedals + scripted reactions:'
-  '%  drv_react 1 : brakes at -8 m/s^2, 1.0 s after the ACC takeover request'
+  '%  drv_react > 0.5 : brakes at -8 m/s^2, drv_react s after the ACC takeover request'
+  '%                    (reaction time; 1 = 1.0 s as in Stages 9/10, Stage 11c sensitivity);'
+  '%                    counted from the FIRST takeover request (Stage 11c: the driver also'
+  '%                    reacts to a warning that ends before the reaction time, e.g. the'
+  '%                    2 s SM-03 takeover request)'
   '%  drv_mode 1  : kick-down 0.3 s after the first FCW, then changes lane (3.5 m in 2 s)'
   '%  drv_mode 2  : indicator 0.2 s after AEB braking starts, then changes lane'
   '%  drv_mode 3  : brakes at drv_brake_on_aeb, 0.3 s after AEB braking starts'
@@ -386,12 +399,10 @@ add_mfun([mdl '/driver_model'], [300, 500, 470, 720], strjoin({
   '%                (v_ego, v_lead, d seen one cycle late: driver perception)'
   'persistent t_tor braking t_evt evt'
   'if isempty(t_tor), t_tor = 0; braking = false; t_evt = 0; evt = false; end'
-  'if tor > 0.5'
+  'if tor > 0.5 || t_tor > 0'
   '  t_tor = t_tor + 0.02;'
-  'elseif ~braking'
-  '  t_tor = 0;'
   'end'
-  'if drv_react > 0.5 && t_tor >= 1.0'
+  'if drv_react > 0.5 && t_tor >= drv_react - 1e-9'
   '  braking = true;'
   'end'
   'if ~evt && ((drv_mode == 1 && fcw > 0.5) || (drv_mode >= 2 && aeb_braking > 0.5))'
@@ -446,6 +457,45 @@ add_block('simulink/Ports & Subsystems/Model', [mdl '/ACC_ECU_v2'], 'ModelName',
           'SimulationMode', 'Normal', 'Position', [700, 100, 900, 800]);
 add_block('simulink/Ports & Subsystems/Model', [mdl '/AEB_ECU'], 'ModelName', 'aeb_controller', ...
           'SimulationMode', 'Normal', 'Position', [700, 880, 900, 1300]);
+
+% --- Harness-level fault injection (Stage 11c FTTI runs; controllers untouched) ---------
+add_block('simulink/Sources/From Workspace', [mdl '/hf_inputs'], 'VariableName', 'hf_profile', ...
+          'SampleTime', dt, 'Interpolate', 'off', 'OutputAfterFinalValue', 'Holding final value', ...
+          'Position', [960, 1350, 1050, 1380]);
+add_mfun([mdl '/harness_faults'], [1100, 1300, 1250, 1450], strjoin({
+  'function [a_acc_out, tor_out, a_aeb_out] = harness_faults(a_acc, tor, a_aeb, hf)'
+  '% Harness-level fault injection (Stage 11c, FTTI measurement). Outside the controllers:'
+  '% faults on the ACC -> ESC request path, on the takeover request to the driver (HMI),'
+  '% and AEB not credited (HARA A-04). The brake-pedal fault is in pedal_fault (separate'
+  '% block: one block on both the ACC output and the ACC pedal input is an algebraic loop).'
+  '% hf = [a_mode a_val tor_block pedal_block aeb_block]'
+  '%   a_mode 0 pass  1 replaced by a_val  2 frozen at the onset value  3 scaled by a_val'
+  'persistent a_frz'
+  'if isempty(a_frz), a_frz = 0; end'
+  'a_acc_out = a_acc;'
+  'if hf(1) == 1'
+  '  a_acc_out = hf(2);'
+  'elseif hf(1) == 2'
+  '  a_acc_out = a_frz;'
+  'elseif hf(1) == 3'
+  '  a_acc_out = a_acc * hf(2);'
+  'end'
+  'if hf(1) ~= 2'
+  '  a_frz = a_acc;'
+  'end'
+  'tor_out = tor * double(hf(3) < 0.5);'
+  'a_aeb_out = a_aeb * double(hf(5) < 0.5);'
+  }, newline));
+add_mfun([mdl '/pedal_fault'], [600, 230, 680, 280], strjoin({
+  'function brake_to_acc = pedal_fault(brake_pedal, hf)'
+  '% Harness-level fault (Stage 11c): brake-pedal signal to ACC lost (hf(4) = 1); the ESC'
+  '% still receives the pedal directly from the driver model.'
+  'brake_to_acc = brake_pedal * double(hf(4) < 0.5);'
+  }, newline));
+add_block('simulink/Signal Routing/Mux', [mdl '/hf_mux'], 'Inputs', '4', 'Position', [1300, 1500, 1305, 1600]);
+add_block('simulink/Sinks/To Workspace', [mdl '/hflog'], 'VariableName', 'hflog', ...
+          'SaveFormat', 'Structure With Time', 'SampleTime', dt, 'MaxDataPoints', 'inf', ...
+          'Position', [1340, 1535, 1410, 1565]);
 
 delays = {'pedal_delay_b', 'pedal_delay_a', 'tor_delay', 'fcw_delay', 'aebb_delay', ...
           'drv_v_delay', 'drv_vl_delay', 'drv_d_delay'};
@@ -504,7 +554,8 @@ L('sensor_and_faults/7', 'ACC_ECU_v2/5');
 for i = 1:7
   L(sprintf('drv_demux/%d', i), sprintf('ACC_ECU_v2/%d', i + 5));
 end
-L('driver_model/1', 'pedal_delay_b/1');  L('pedal_delay_b/1', 'ACC_ECU_v2/13');
+L('driver_model/1', 'pedal_delay_b/1');  L('pedal_delay_b/1', 'pedal_fault/1');
+L('pedal_fault/1', 'ACC_ECU_v2/13');
 L('driver_model/2', 'pedal_delay_a/1');  L('pedal_delay_a/1', 'ACC_ECU_v2/14');
 
 % AEB (10 inputs)
@@ -522,9 +573,10 @@ L('Sensor/13', 'AEB_ECU/11');
 L('Sensor/13', 'ACC_ECU_v2/15');
 
 % Driver model: tor fcw aeb_braking brake accel accel_pos indicator
-L('ACC_ECU_v2/6', 'tor_delay/1');     L('tor_delay/1', 'driver_model/1');
+L('ACC_ECU_v2/6', 'harness_faults/2');  L('harness_faults/2', 'tor_delay/1');
+L('tor_delay/1', 'driver_model/1');
 L('AEB_ECU/3', 'fcw_delay/1');        L('fcw_delay/1', 'driver_model/2');
-L('AEB_ECU/1', 'aeb_braking/1');      L('aeb_braking/1', 'aebb_delay/1');  L('aebb_delay/1', 'driver_model/3');
+L('harness_faults/3', 'aeb_braking/1');      L('aeb_braking/1', 'aebb_delay/1');  L('aebb_delay/1', 'driver_model/3');
 L('drv_demux/8', 'driver_model/4');
 L('drv_demux/9', 'driver_model/5');
 L('drv_demux/11', 'driver_model/6');
@@ -534,8 +586,15 @@ L('lead_speed/1', 'drv_vl_delay/1');   L('drv_vl_delay/1', 'driver_model/9');
 L('dist/1', 'drv_d_delay/1');          L('drv_d_delay/1', 'driver_model/10');
 
 % Plant: a_acc a_aeb brake_pedal accel_pedal a_brake a_accel acc_force slope
-L('ACC_ECU_v2/1', 'Plant/1');
-L('AEB_ECU/1', 'Plant/2');
+L('ACC_ECU_v2/1', 'harness_faults/1');  L('AEB_ECU/1', 'harness_faults/3');
+L('hf_inputs/1', 'harness_faults/4');    L('hf_inputs/1', 'pedal_fault/2');
+L('harness_faults/1', 'Plant/1');
+L('harness_faults/3', 'Plant/2');
+% hflog: 1 ACC request to the ESC  2 takeover request to the driver  3 brake pedal seen by
+%        ACC  4 AEB request to the ESC (after harness_faults)
+L('harness_faults/1', 'hf_mux/1');  L('harness_faults/2', 'hf_mux/2');
+L('pedal_fault/1', 'hf_mux/3');     L('harness_faults/3', 'hf_mux/4');
+L('hf_mux/1', 'hflog/1');
 for i = 1:4
   L(sprintf('driver_model/%d', i), sprintf('Plant/%d', i + 2));
 end

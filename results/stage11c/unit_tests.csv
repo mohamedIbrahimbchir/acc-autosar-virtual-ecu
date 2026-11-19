@@ -1,0 +1,4 @@
+test,pass,detail
+"follower -6 m/s^2, 1.0 s: no impact, min gap 21.1 m",1,"min gap 21.11 m"
+"follower -4 m/s^2, 1.0 s: impact speed vs analytic",1,"model 34.6 km/h, analytic 34.6 km/h"
+"no brake command: no follower reaction, no impact",1,""

@@ -1,0 +1,49 @@
+id,sg,speed_kmh,fault,t_fault_s,t_hazard_s,ftti_s,result,informational
+SG01_80,SG-01,80,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",0
+SG01_80_aeb,SG-01,80,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",1
+SG01_100,SG-01,100,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",0
+SG01_100_aeb,SG-01,100,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",1
+SG01_130,SG-01,130,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",0
+SG01_130_aeb,SG-01,130,"ACC request stuck at +3 m/s^2",10,NaN,NaN,"no collision",1
+SG02_80_g1.0_r1.0_f6,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.0 s, -6 m/s^2): no impact, min gap 13.2 m",0
+SG02_80_g1.0_r1.5_f6,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.5 s, -6 m/s^2): no impact, min gap 2.3 m",0
+SG02_80_g1.0_r2.0_f6,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,13.82,3.82,"follower (1.0 s gap, 2.0 s, -6 m/s^2): impact 25.1 km/h at 13.82 s",0
+SG02_80_g1.0_r1.0_f4,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,14.66,4.66,"follower (1.0 s gap, 1.0 s, -4 m/s^2): impact 26.1 km/h at 14.66 s",1
+SG02_80_g1.0_r1.5_f4,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,13.92,3.92,"follower (1.0 s gap, 1.5 s, -4 m/s^2): impact 31.2 km/h at 13.92 s",1
+SG02_80_g1.0_r2.0_f4,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,13.5,3.5,"follower (1.0 s gap, 2.0 s, -4 m/s^2): impact 36.9 km/h at 13.50 s",1
+SG02_80_g0.5_r1.5_f6,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (0.5 s gap, 1.5 s, -6 m/s^2): impact 18.2 km/h at 12.74 s",1
+SG02_80_g0.5_r1.5_f4,SG-02,80,"ACC request -9 m/s^2 (ESC: -5)",10,12.54,2.54,"follower (0.5 s gap, 1.5 s, -4 m/s^2): impact 26.2 km/h at 12.54 s",1
+SG02_100_g1.0_r1.0_f6,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.0 s, -6 m/s^2): no impact, min gap 18.8 m",0
+SG02_100_g1.0_r1.5_f6,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.5 s, -6 m/s^2): no impact, min gap 5.5 m",0
+SG02_100_g1.0_r2.0_f6,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,14.66,4.66,"follower (1.0 s gap, 2.0 s, -6 m/s^2): impact 22.0 km/h at 14.66 s",0
+SG02_100_g1.0_r1.0_f4,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,15.4,5.4,"follower (1.0 s gap, 1.0 s, -4 m/s^2): impact 29.2 km/h at 15.40 s",1
+SG02_100_g1.0_r1.5_f4,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,14.54,4.54,"follower (1.0 s gap, 1.5 s, -4 m/s^2): impact 33.4 km/h at 14.54 s",1
+SG02_100_g1.0_r2.0_f4,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,14.04,4.04,"follower (1.0 s gap, 2.0 s, -4 m/s^2): impact 38.8 km/h at 14.04 s",1
+SG02_100_g0.5_r1.5_f6,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (0.5 s gap, 1.5 s, -6 m/s^2): impact 16.0 km/h at 13.34 s",1
+SG02_100_g0.5_r1.5_f4,SG-02,100,"ACC request -9 m/s^2 (ESC: -5)",10,12.92,2.92,"follower (0.5 s gap, 1.5 s, -4 m/s^2): impact 27.6 km/h at 12.92 s",1
+SG02_130_g1.0_r1.0_f6,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.0 s, -6 m/s^2): no impact, min gap 27.2 m",0
+SG02_130_g1.0_r1.5_f6,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 1.5 s, -6 m/s^2): no impact, min gap 12.4 m",0
+SG02_130_g1.0_r2.0_f6,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (1.0 s gap, 2.0 s, -6 m/s^2): impact 16.1 km/h at 16.26 s",0
+SG02_130_g1.0_r1.0_f4,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,16.38,6.38,"follower (1.0 s gap, 1.0 s, -4 m/s^2): impact 32.6 km/h at 16.38 s",1
+SG02_130_g1.0_r1.5_f4,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,15.42,5.42,"follower (1.0 s gap, 1.5 s, -4 m/s^2): impact 36.4 km/h at 15.42 s",1
+SG02_130_g1.0_r2.0_f4,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,14.8,4.8,"follower (1.0 s gap, 2.0 s, -4 m/s^2): impact 41.4 km/h at 14.80 s",1
+SG02_130_g0.5_r1.5_f6,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,NaN,NaN,"follower (0.5 s gap, 1.5 s, -6 m/s^2): impact 12.0 km/h at 14.42 s",1
+SG02_130_g0.5_r1.5_f4,SG-02,130,"ACC request -9 m/s^2 (ESC: -5)",10,13.46,3.46,"follower (0.5 s gap, 1.5 s, -4 m/s^2): impact 29.4 km/h at 13.46 s",1
+SG03_100_ref,SG-03,100,"reference, no fault",10,NaN,NaN,"state after release STANDBY; ESC command while braking -3.00..-3.00 m/s^2 (brake priority); max ACC request after release 0.00 m/s^2; min gap 32.8 m",1
+SG03_100,SG-03,100,"brake pedal lost to ACC",10,NaN,NaN,"state after release ACTIVE.SPEED; ESC command while braking -3.00..-3.00 m/s^2 (brake priority); max ACC request after release 2.00 m/s^2; min gap 32.8 m",0
+SG04,SG-04,130,"stale sensor at ACC braking onset, warning not shown",6.64,14.46,7.82,"collision at 14.46 s, 49.7 km/h relative",0
+SG05_80_loss,SG-05,80,"request lost (0) at peak braking, no warning",13.06,15.82,2.76,"collision at 15.82 s, 32.2 km/h relative",0
+SG05_80_half,SG-05,80,"request halved at peak braking, no warning",13.06,NaN,NaN,"no collision",0
+SG05_80_frozen,SG-05,80,"request frozen at the braking onset, no warning",10.86,14.84,3.98,"collision at 14.84 s, 44.8 km/h relative",0
+SG06_80_frozen,SG-06,80,"target data frozen (X3), lead brakes 0.5 s later",9.5,14.7,5.2,"collision at 14.70 s, 48.6 km/h relative",0
+SG06_80_frozen_aeb,SG-06,80,"target data frozen (X3), lead brakes 0.5 s later",9.5,14.7,5.2,"collision at 14.70 s, 48.6 km/h relative",1
+SG05_100_loss,SG-05,100,"request lost (0) at peak braking, no warning",13.06,16.44,3.38,"collision at 16.44 s, 32.2 km/h relative",0
+SG05_100_half,SG-05,100,"request halved at peak braking, no warning",13.06,NaN,NaN,"no collision",0
+SG05_100_frozen,SG-05,100,"request frozen at the braking onset, no warning",10.86,15.28,4.42,"collision at 15.28 s, 44.4 km/h relative",0
+SG06_100_frozen,SG-06,100,"target data frozen (X3), lead brakes 0.5 s later",9.5,15.1,5.6,"collision at 15.10 s, 48.6 km/h relative",0
+SG06_100_frozen_aeb,SG-06,100,"target data frozen (X3), lead brakes 0.5 s later",9.5,15.1,5.6,"collision at 15.10 s, 48.6 km/h relative",1
+SG05_130_loss,SG-05,130,"request lost (0) at peak braking, no warning",13,17.28,4.28,"collision at 17.28 s, 32.9 km/h relative",0
+SG05_130_half,SG-05,130,"request halved at peak braking, no warning",13,NaN,NaN,"no collision",0
+SG05_130_frozen,SG-05,130,"request frozen at the braking onset, no warning",10.86,15.96,5.1,"collision at 15.96 s, 43.7 km/h relative",0
+SG06_130_frozen,SG-06,130,"target data frozen (X3), lead brakes 0.5 s later",9.5,15.72,6.22,"collision at 15.72 s, 48.6 km/h relative",0
+SG06_130_frozen_aeb,SG-06,130,"target data frozen (X3), lead brakes 0.5 s later",9.5,15.72,6.22,"collision at 15.72 s, 48.6 km/h relative",1
