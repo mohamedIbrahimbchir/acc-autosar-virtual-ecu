@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Auto generated XML Component Description for model ACC_Composition
+Model version                : 1.1
+Simulink Coder version       : Simulink Coder 9.9 (R2023a) 19-Nov-2022
+XML source code generated on : Thu Nov 19 17:41:52 2026
+Model Checksum               : 1035965545 1634409569 154387167 4057736236
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00050.xsd">
+    <AR-PACKAGES>
+        <AR-PACKAGE>
+            <SHORT-NAME>Components</SHORT-NAME>
+            <ELEMENTS>
+                <COMPOSITION-SW-COMPONENT-TYPE UUID="082f9d64-ede9-5d3e-ede0-abe11ead3af8">
+                    <SHORT-NAME>ACC_Composition</SHORT-NAME>
+                    <PORTS>
+                        <R-PORT-PROTOTYPE UUID="74ad96a9-e503-585c-f10d-6e4d1f3ec6b8">
+                            <SHORT-NAME>RadarDistance</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/RadarDistance</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="e9561e64-6b49-5760-1643-894bd67297a4">
+                            <SHORT-NAME>RadarRelSpeed</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/RadarRelSpeed</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="5c13fd86-bd74-5c48-5e1d-64fc5bc7058e">
+                            <SHORT-NAME>RadarValid</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/RadarValid</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="5ab09823-4340-5585-5a4a-162a86e7275f">
+                            <SHORT-NAME>WheelSpeed</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/WheelSpeed</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="9ca9a073-41ee-5aad-91da-d4e241d8f3d1">
+                            <SHORT-NAME>SetSpeed</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/SetSpeed</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="fc2ffa87-ae23-5a3b-6a89-744b0f7d59a8">
+                            <SHORT-NAME>AccSwitch</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/AccSwitch</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <R-PORT-PROTOTYPE UUID="68af5136-9d18-51bd-ba61-f3c807e5ed75">
+                            <SHORT-NAME>BrakePedal</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/BrakePedal</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE UUID="19cfcd5b-7325-5576-072d-1df68a244b29">
+                            <SHORT-NAME>EngineTorqueReq</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/EngineTorqueReq</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE UUID="309bda63-9112-5175-d356-0f8558dd3799">
+                            <SHORT-NAME>BrakeDecelReq</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/BrakeDecelReq</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE UUID="92fa9f83-9ff9-5373-bd51-4c5a0d6aae64">
+                            <SHORT-NAME>AccState</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Interfaces/AccState</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                    </PORTS>
+                    <COMPONENTS>
+                        <SW-COMPONENT-PROTOTYPE UUID="7afb6cd7-3650-545f-ffb8-9aadc3229b80">
+                            <SHORT-NAME>RadarProc</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-SW-COMPONENT-TYPE">/Components/RadarProc_SWC</TYPE-TREF>
+                        </SW-COMPONENT-PROTOTYPE>
+                        <SW-COMPONENT-PROTOTYPE UUID="97833a74-bfb8-560b-35bd-da337872cc58">
+                            <SHORT-NAME>AccCtrl</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-SW-COMPONENT-TYPE">/Components/AccCtrl_SWC</TYPE-TREF>
+                        </SW-COMPONENT-PROTOTYPE>
+                        <SW-COMPONENT-PROTOTYPE UUID="6b4cf114-6b20-5538-8549-8dca1927e77d">
+                            <SHORT-NAME>LongCmd</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-SW-COMPONENT-TYPE">/Components/LongCmd_SWC</TYPE-TREF>
+                        </SW-COMPONENT-PROTOTYPE>
+                    </COMPONENTS>
+                    <CONNECTORS>
+                        <ASSEMBLY-SW-CONNECTOR UUID="bc412de8-28b1-5d85-944c-f162e8ec3849">
+                            <SHORT-NAME>AccCtrl_AccelRequest_LongCmd_AccelRequest</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/AccCtrl_SWC/AccelRequest</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/LongCmd</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/LongCmd_SWC/AccelRequest</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <ASSEMBLY-SW-CONNECTOR UUID="7393cdcf-7ca7-53a2-ea35-3a45f95c9495">
+                            <SHORT-NAME>RadarProc_Distance_AccCtrl_Distance</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/RadarProc_SWC/Distance</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/Distance</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <ASSEMBLY-SW-CONNECTOR UUID="877e72f9-ba20-5b77-e4d1-288aa251b187">
+                            <SHORT-NAME>RadarProc_LeadSpeed_AccCtrl_LeadSpeed</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/RadarProc_SWC/LeadSpeed</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/LeadSpeed</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <ASSEMBLY-SW-CONNECTOR UUID="21600874-ef2e-5411-0079-d85a5695ad70">
+                            <SHORT-NAME>RadarProc_TargetValid_AccCtrl_TargetValid</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/RadarProc_SWC/TargetValid</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/TargetValid</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <ASSEMBLY-SW-CONNECTOR UUID="8b41a0e9-a370-54d7-00cd-c24069cbcc25">
+                            <SHORT-NAME>RadarProc_EgoSpeed_LongCmd_EgoSpeed</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/RadarProc_SWC/EgoSpeed</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/LongCmd</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/LongCmd_SWC/EgoSpeed</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <ASSEMBLY-SW-CONNECTOR UUID="dc2799fc-5e9b-55bc-1ee8-205dbecb87ed">
+                            <SHORT-NAME>RadarProc_EgoSpeed_AccCtrl_EgoSpeed</SHORT-NAME>
+                            <PROVIDER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/RadarProc_SWC/EgoSpeed</TARGET-P-PORT-REF>
+                            </PROVIDER-IREF>
+                            <REQUESTER-IREF>
+                                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/EgoSpeed</TARGET-R-PORT-REF>
+                            </REQUESTER-IREF>
+                        </ASSEMBLY-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="57be742e-4157-57a8-04ee-f57655bf203d">
+                            <SHORT-NAME>AccCtrl_AccState_AccState</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                    <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/AccCtrl_SWC/AccState</TARGET-P-PORT-REF>
+                                </P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/ACC_Composition/AccState</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="380078e0-5577-5b03-bc38-b660e605cedc">
+                            <SHORT-NAME>LongCmd_EngineTorqueReq_EngineTorqueReq</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/LongCmd</CONTEXT-COMPONENT-REF>
+                                    <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/LongCmd_SWC/EngineTorqueReq</TARGET-P-PORT-REF>
+                                </P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/ACC_Composition/EngineTorqueReq</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="851f5253-b198-5cfa-5347-206651f203e6">
+                            <SHORT-NAME>LongCmd_BrakeDecelReq_BrakeDecelReq</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/LongCmd</CONTEXT-COMPONENT-REF>
+                                    <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/LongCmd_SWC/BrakeDecelReq</TARGET-P-PORT-REF>
+                                </P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Components/ACC_Composition/BrakeDecelReq</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="916faebe-3329-502e-8d48-73043306ee05">
+                            <SHORT-NAME>RadarDistance_RadarProc_RadarDistance</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/RadarProc_SWC/RadarDistance</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/RadarDistance</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="8ca45f75-3f19-56d8-22e8-4ea0b2100eab">
+                            <SHORT-NAME>RadarRelSpeed_RadarProc_RadarRelSpeed</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/RadarProc_SWC/RadarRelSpeed</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/RadarRelSpeed</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="7281a430-6f1e-5f66-7f5c-ef6c2f4c37e7">
+                            <SHORT-NAME>RadarValid_RadarProc_RadarValid</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/RadarProc_SWC/RadarValid</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/RadarValid</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="e6590119-f3c7-544e-2f49-d3f65790375e">
+                            <SHORT-NAME>WheelSpeed_RadarProc_WheelSpeed</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/RadarProc</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/RadarProc_SWC/WheelSpeed</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/WheelSpeed</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="9cf28404-7403-50ad-c31b-ea10bcc213bd">
+                            <SHORT-NAME>SetSpeed_AccCtrl_SetSpeed</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/SetSpeed</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/SetSpeed</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="16b0e6b1-4ac9-5e1f-5e62-44bb93b6c866">
+                            <SHORT-NAME>AccSwitch_AccCtrl_AccSwitch</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/AccSwitch</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/AccSwitch</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                        <DELEGATION-SW-CONNECTOR UUID="10bf85aa-3a97-5bed-fcb6-1eb2cd7268ff">
+                            <SHORT-NAME>BrakePedal_AccCtrl_BrakePedal</SHORT-NAME>
+                            <INNER-PORT-IREF>
+                                <R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                                    <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Components/ACC_Composition/AccCtrl</CONTEXT-COMPONENT-REF>
+                                    <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/AccCtrl_SWC/BrakePedal</TARGET-R-PORT-REF>
+                                </R-PORT-IN-COMPOSITION-INSTANCE-REF>
+                            </INNER-PORT-IREF>
+                            <OUTER-PORT-REF DEST="R-PORT-PROTOTYPE">/Components/ACC_Composition/BrakePedal</OUTER-PORT-REF>
+                        </DELEGATION-SW-CONNECTOR>
+                    </CONNECTORS>
+                </COMPOSITION-SW-COMPONENT-TYPE>
+            </ELEMENTS>
+        </AR-PACKAGE>
+    </AR-PACKAGES>
+</AUTOSAR>

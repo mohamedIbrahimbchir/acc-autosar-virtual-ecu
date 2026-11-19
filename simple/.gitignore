@@ -1,0 +1,4 @@
+# Build folder (slprj, *_autosar_rtw, cache) - outputs are copied to results/
+build/
+*.slxc
+*.autosave
