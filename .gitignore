@@ -23,3 +23,6 @@ scenarios/current.json
 results/stage11b/seed*/*
 !results/stage11b/seed*/*summary.csv
 !results/stage11b/seed*/*unit_tests.csv
+
+# MIL demo runs from docs/demo_script.md (stage9_run/stage10_run with out_sub demo)
+results/demo/
