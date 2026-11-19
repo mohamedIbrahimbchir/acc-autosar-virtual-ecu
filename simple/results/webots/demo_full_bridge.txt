@@ -1,0 +1,126 @@
+acc_bridge_simple: 19-Nov-2026 18:04:32, scenario "Demo complete ACC simple AUTOSAR (P1-P9)"
+acc_bridge_simple: ROS 2 node up (domain 0)
+acc_bridge_simple: waiting for the ECU (/acc/status >= 0, max 180 s)
+acc_bridge_simple: ECU ready after 10.5 s
+t=  1.0 P1 state=0 v_ego=15.00 v_lead=20.00 d= 75.00 a_req= 0.00
+t=  2.0 P1 state=0 v_ego=15.00 v_lead=20.00 d= 80.00 a_req= 0.00
+t=  3.0 P1 state=0 v_ego=15.00 v_lead=20.00 d= 85.00 a_req= 0.00
+t=  4.0 P1 state=0 v_ego=15.00 v_lead=20.00 d= 90.00 a_req= 0.00
+t=  5.0 P2 state=0 v_ego=15.00 v_lead=20.00 d= 95.00 a_req= 0.00
+t=  6.0 P2 state=2 v_ego=15.49 v_lead=20.00 d= 99.86 a_req= 2.00
+t=  7.0 P2 state=2 v_ego=17.18 v_lead=20.00 d=103.56 a_req= 2.00
+t=  8.0 P2 state=2 v_ego=19.14 v_lead=20.00 d=105.38 a_req= 2.00
+t=  9.0 P2 state=2 v_ego=21.10 v_lead=20.00 d=105.23 a_req= 1.57
+t= 10.0 P2 state=2 v_ego=22.64 v_lead=20.00 d=103.29 a_req= 0.98
+t= 11.0 P2 state=2 v_ego=23.62 v_lead=20.00 d=100.11 a_req= 0.57
+t= 12.0 P2 state=2 v_ego=24.20 v_lead=20.00 d= 96.16 a_req= 0.32
+t= 13.0 P2 state=2 v_ego=24.54 v_lead=20.00 d= 91.77 a_req= 0.19
+t= 14.0 P3 state=2 v_ego=24.74 v_lead=20.00 d= 87.12 a_req= 0.11
+t= 15.0 P3 state=2 v_ego=24.85 v_lead=20.00 d= 82.32 a_req= 0.06
+t= 16.0 P3 state=2 v_ego=24.91 v_lead=20.00 d= 77.43 a_req= 0.04
+t= 17.0 P3 state=2 v_ego=24.95 v_lead=20.00 d= 72.50 a_req= 0.02
+t= 18.0 P3 state=2 v_ego=24.97 v_lead=20.00 d= 67.53 a_req= 0.01
+t= 19.0 P3 state=2 v_ego=24.96 v_lead=20.00 d= 62.56 a_req=-0.43
+t= 20.0 P3 state=2 v_ego=24.50 v_lead=20.00 d= 57.78 a_req=-0.96
+t= 21.0 P3 state=2 v_ego=23.62 v_lead=20.00 d= 53.71 a_req=-0.94
+t= 22.0 P3 state=2 v_ego=22.73 v_lead=20.00 d= 50.56 a_req=-0.73
+t= 23.0 P3 state=2 v_ego=22.02 v_lead=20.00 d= 48.21 a_req=-0.51
+t= 24.0 P3 state=2 v_ego=21.51 v_lead=20.00 d= 46.46 a_req=-0.36
+t= 25.0 P3 state=2 v_ego=21.14 v_lead=20.00 d= 45.15 a_req=-0.27
+t= 26.0 P3 state=2 v_ego=20.87 v_lead=20.00 d= 44.15 a_req=-0.21
+t= 27.0 P3 state=2 v_ego=20.66 v_lead=20.00 d= 43.39 a_req=-0.16
+t= 28.0 P3 state=2 v_ego=20.50 v_lead=20.00 d= 42.82 a_req=-0.12
+t= 29.0 P3 state=2 v_ego=20.38 v_lead=20.00 d= 42.38 a_req=-0.09
+t= 30.0 P4 state=2 v_ego=20.29 v_lead=20.00 d= 42.04 a_req=-0.07
+t= 31.0 P4 state=2 v_ego=20.01 v_lead=18.33 d= 41.00 a_req=-0.96
+t= 32.0 P4 state=2 v_ego=19.04 v_lead=16.67 d= 38.91 a_req=-1.50
+t= 33.0 P4 state=2 v_ego=17.61 v_lead=15.00 d= 36.39 a_req=-1.62
+t= 34.0 P4 state=2 v_ego=16.22 v_lead=15.00 d= 34.54 a_req=-0.71
+t= 35.0 P4 state=2 v_ego=15.52 v_lead=15.00 d= 33.73 a_req=-0.16
+t= 36.0 P4 state=2 v_ego=15.30 v_lead=15.00 d= 33.35 a_req=-0.02
+t= 37.0 P4 state=2 v_ego=15.25 v_lead=15.00 d= 33.08 a_req=-0.02
+t= 38.0 P4 state=2 v_ego=15.22 v_lead=15.00 d= 32.84 a_req=-0.04
+t= 39.0 P4 state=2 v_ego=15.18 v_lead=15.00 d= 32.64 a_req=-0.04
+t= 40.0 P4 state=2 v_ego=15.14 v_lead=15.00 d= 32.49 a_req=-0.04
+t= 41.0 P4 state=2 v_ego=15.10 v_lead=15.00 d= 32.37 a_req=-0.03
+t= 42.0 P5 state=2 v_ego=15.08 v_lead=15.00 d= 32.28 a_req=-0.02
+t= 43.0 P5 state=2 v_ego=15.31 v_lead=17.00 d= 33.16 a_req= 1.10
+t= 44.0 P5 state=2 v_ego=16.39 v_lead=19.00 d= 35.39 a_req= 1.72
+t= 45.0 P5 state=2 v_ego=18.06 v_lead=21.00 d= 38.20 a_req= 1.90
+t= 46.0 P5 state=2 v_ego=19.93 v_lead=23.00 d= 41.22 a_req= 1.92
+t= 47.0 P5 state=2 v_ego=21.73 v_lead=25.00 d= 44.36 a_req= 1.35
+t= 48.0 P5 state=2 v_ego=23.05 v_lead=27.00 d= 47.93 a_req= 0.79
+t= 49.0 P5 state=2 v_ego=23.86 v_lead=28.00 d= 52.19 a_req= 0.46
+t= 50.0 P5 state=2 v_ego=24.35 v_lead=28.00 d= 56.06 a_req= 0.26
+t= 51.0 P5 state=2 v_ego=24.62 v_lead=28.00 d= 59.56 a_req= 0.15
+t= 52.0 P5 state=2 v_ego=24.78 v_lead=28.00 d= 62.85 a_req= 0.09
+t= 53.0 P5 state=2 v_ego=24.88 v_lead=28.00 d= 66.01 a_req= 0.05
+t= 54.0 P6 state=2 v_ego=24.93 v_lead=28.00 d= 69.11 a_req= 0.03
+t= 55.0 P6 state=2 v_ego=24.96 v_lead=26.00 d= 71.14 a_req= 0.02
+t= 56.0 P6 state=2 v_ego=24.98 v_lead=24.00 d= 71.15 a_req= 0.01
+t= 57.0 P6 state=2 v_ego=24.99 v_lead=22.00 d= 69.15 a_req= 0.01
+t= 58.0 P6 state=2 v_ego=24.99 v_lead=22.00 d= 66.16 a_req= 0.00
+t= 59.0 P6 state=2 v_ego=25.00 v_lead=22.00 d= 63.17 a_req= 0.00
+t= 60.0 P6 state=2 v_ego=25.00 v_lead=22.00 d= 60.17 a_req= 0.00
+t= 61.0 P6 state=2 v_ego=24.97 v_lead=22.00 d= 57.18 a_req=-0.32
+t= 62.0 P6 state=2 v_ego=24.64 v_lead=22.00 d= 54.34 a_req=-0.59
+t= 63.0 P6 state=2 v_ego=24.10 v_lead=22.00 d= 51.97 a_req=-0.55
+t= 64.0 P6 state=2 v_ego=23.58 v_lead=22.00 d= 50.14 a_req=-0.41
+t= 65.0 P6 state=2 v_ego=23.17 v_lead=22.00 d= 48.78 a_req=-0.29
+t= 66.0 P6 state=2 v_ego=22.88 v_lead=22.00 d= 47.77 a_req=-0.21
+t= 67.0 P6 state=2 v_ego=22.66 v_lead=22.00 d= 47.01 a_req=-0.16
+t= 68.0 P6 state=2 v_ego=22.50 v_lead=22.00 d= 46.43 a_req=-0.12
+t= 69.0 P6 state=2 v_ego=22.38 v_lead=22.00 d= 45.99 a_req=-0.09
+t= 70.0 P6 state=2 v_ego=22.29 v_lead=22.00 d= 45.65 a_req=-0.07
+t= 71.0 P6 state=2 v_ego=22.22 v_lead=22.00 d= 45.40 a_req=-0.05
+t= 72.0 P6 state=2 v_ego=22.24 v_lead=22.00 d= 45.20 a_req= 1.10
+t= 73.0 P6 state=2 v_ego=22.98 v_lead=22.00 d= 44.62 a_req= 0.83
+t= 74.0 P6 state=2 v_ego=23.74 v_lead=22.00 d= 43.23 a_req= 0.52
+t= 75.0 P6 state=2 v_ego=24.26 v_lead=22.00 d= 41.20 a_req= 0.31
+t= 76.0 P6 state=2 v_ego=24.57 v_lead=22.00 d= 38.78 a_req= 0.18
+t= 77.0 P6 state=2 v_ego=24.75 v_lead=22.00 d= 36.11 a_req= 0.10
+t= 78.0 P6 state=2 v_ego=24.86 v_lead=22.00 d= 33.29 a_req= 0.06
+t= 79.0 P6 state=2 v_ego=24.85 v_lead=22.00 d= 30.41 a_req=-1.06
+t= 80.0 P6 state=2 v_ego=23.51 v_lead=22.00 d= 28.08 a_req=-3.50
+t= 81.0 P6 state=2 v_ego=20.53 v_lead=22.00 d= 28.04 a_req=-2.37
+t= 82.0 P6 state=2 v_ego=18.45 v_lead=22.00 d= 30.73 a_req=-0.07
+t= 83.0 P6 state=2 v_ego=18.48 v_lead=22.00 d= 34.43 a_req= 1.35
+t= 84.0 P6 state=2 v_ego=19.56 v_lead=22.00 d= 37.42 a_req= 0.92
+t= 85.0 P6 state=2 v_ego=20.43 v_lead=22.00 d= 39.38 a_req= 0.48
+t= 86.0 P7 state=2 v_ego=20.93 v_lead=22.00 d= 40.67 a_req= 0.25
+t= 87.0 P7 state=2 v_ego=20.98 v_lead=20.25 d= 40.76 a_req=-0.77
+t= 88.0 P7 state=1 v_ego=19.20 v_lead=18.50 d= 39.86 a_req= 0.00
+t= 89.0 P7 state=1 v_ego=16.36 v_lead=16.75 d= 39.69 a_req= 0.00
+t= 90.0 P7 state=1 v_ego=15.18 v_lead=15.00 d= 39.98 a_req= 0.00
+t= 91.0 P7 state=1 v_ego=15.02 v_lead=15.00 d= 39.91 a_req= 0.00
+t= 92.0 P7 state=1 v_ego=15.00 v_lead=15.00 d= 39.90 a_req= 0.00
+t= 93.0 P8 state=1 v_ego=15.00 v_lead=15.00 d= 39.90 a_req= 0.00
+t= 94.0 P8 state=0 v_ego=15.00 v_lead=15.00 d= 39.90 a_req= 0.00
+t= 95.0 P8 state=2 v_ego=15.42 v_lead=15.00 d= 39.78 a_req= 1.21
+t= 96.0 P8 state=2 v_ego=16.28 v_lead=15.00 d= 38.88 a_req= 0.21
+t= 97.0 P8 state=2 v_ego=16.47 v_lead=15.00 d= 37.45 a_req=-0.31
+t= 98.0 P8 state=2 v_ego=16.22 v_lead=15.00 d= 36.08 a_req=-0.36
+t= 99.0 P8 state=2 v_ego=15.90 v_lead=15.00 d= 35.03 a_req=-0.26
+t=100.0 P8 state=2 v_ego=15.64 v_lead=15.00 d= 34.27 a_req=-0.17
+t=101.0 P9 state=2 v_ego=15.47 v_lead=15.00 d= 33.72 a_req=-0.11
+t=102.0 P9 state=2 v_ego=14.98 v_lead=12.00 d= 31.88 a_req=-1.78
+t=103.0 P9 state=2 v_ego=13.26 v_lead= 9.00 d= 28.14 a_req=-2.69
+t=104.0 P9 state=2 v_ego=10.68 v_lead= 6.00 d= 23.63 a_req=-2.92
+t=105.0 P9 state=2 v_ego= 7.80 v_lead= 3.00 d= 18.87 a_req=-2.92
+t=106.0 P9 state=2 v_ego= 4.90 v_lead= 0.00 d= 14.02 a_req=-2.88
+t=107.0 P9 state=2 v_ego= 2.37 v_lead= 0.00 d= 10.50 a_req=-1.26
+t=108.0 P9 state=2 v_ego= 1.11 v_lead= 0.00 d=  8.87 a_req=-0.31
+t=109.0 P9 state=2 v_ego= 0.70 v_lead= 0.00 d=  8.01 a_req=-0.07
+t=110.0 P9 state=2 v_ego= 0.58 v_lead= 0.00 d=  7.38 a_req=-0.08
+t=111.0 P9 state=2 v_ego= 0.49 v_lead= 0.00 d=  6.85 a_req=-0.10
+t=112.0 P9 state=2 v_ego= 0.39 v_lead= 0.00 d=  6.41 a_req=-0.10
+t=113.0 P9 state=2 v_ego= 0.30 v_lead= 0.00 d=  6.06 a_req=-0.08
+t=114.0 P9 state=2 v_ego= 0.22 v_lead= 0.00 d=  5.80 a_req=-0.06
+t=115.0 P9 state=2 v_ego= 0.17 v_lead= 0.00 d=  5.61 a_req=-0.04
+t=116.0 P9 state=2 v_ego= 0.13 v_lead= 0.00 d=  5.46 a_req=-0.03
+t=117.0 P9 state=2 v_ego= 0.10 v_lead= 0.00 d=  5.35 a_req=-0.02
+t=118.0 P9 state=2 v_ego= 0.07 v_lead= 0.00 d=  5.27 a_req=-0.02
+t=119.0 P9 state=2 v_ego= 0.06 v_lead= 0.00 d=  5.20 a_req=-0.01
+t=120.0 P9 state=2 v_ego= 0.04 v_lead= 0.00 d=  5.15 a_req=-0.01
+acc_bridge_simple: log written to C:\Users\Zynix\Documents\acc_project\simple\webots\controllers\acc_bridge_simple\..\..\..\results\webots\demo_full_bridge.csv
+acc_bridge_simple: ROS 2 node shut down

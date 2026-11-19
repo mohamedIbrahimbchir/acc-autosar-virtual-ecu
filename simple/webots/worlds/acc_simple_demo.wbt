@@ -1,0 +1,48 @@
+#VRML_SIM R2025a utf8
+# ACC project - simple AUTOSAR ACC demo (copy of worlds/acc_highway.wbt)
+# Straight 2-lane road along +x, two kinematic cars (no physics, controller <none>)
+# and one supervisor robot running the MATLAB controller acc_bridge_simple.
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/road/protos/StraightRoadSegment.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/vehicles/protos/tesla/TeslaModel3Simple.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/vehicles/protos/bmw/BmwX5Simple.proto"
+
+WorldInfo {
+  info [
+    "ACC project - ego vehicle follows a lead vehicle on a straight road"
+  ]
+  title "ACC simple AUTOSAR demo"
+  basicTimeStep 20
+}
+Viewpoint {
+  orientation 0 1 0 0.25
+  position -20 -1.75 7
+  follow "ego"
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+StraightRoadSegment {
+  translation -100 0 0
+  name "highway"
+  width 7
+  numberOfLanes 2
+  length 4000
+}
+DEF LEAD BmwX5Simple {
+  translation 50 -1.75 0.4
+  rotation 0 0 1 0
+  name "lead"
+}
+DEF EGO TeslaModel3Simple {
+  translation 0 -1.75 0.4
+  rotation 0 0 1 0
+  name "ego"
+}
+Robot {
+  name "acc_bridge_simple"
+  controller "acc_bridge_simple"
+  supervisor TRUE
+}

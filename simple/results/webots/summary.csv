@@ -1,0 +1,11 @@
+phase,title,pass,details
+ALL,"Global",1,"min distance 5.2 m, jerk max en ACTIVE 2.50 m/s^3 (journal Simulink), commande ROS valide 100.0 % en ACTIVE"
+P1,"P1 - ACC OFF : le conducteur roule a 15 m/s",1,"v fin 15.00 m/s (15)"
+P2,"P2 - ACC ON, consigne 25 m/s : regulation de vitesse",1,"v fin 24.65 m/s, mode vitesse"
+P3,"P3 - Rattrapage d'un vehicule plus lent (20 m/s) : suivi",1,"d fin 42.2 m / d_des 41.6 m, v fin 20.33 m/s (cible 20.0), mode suivi"
+P4,"P4 - La cible ralentit a 15 m/s : nouveau d_des",1,"d fin 32.3 m / d_des 32.2 m, v fin 15.09 m/s (cible 15.0), mode suivi"
+P5,"P5 - La cible accelere a 28 m/s : retour a 25 m/s",1,"v fin 24.90 m/s (25), mode vitesse"
+P6,"P6 - Radar invalide 7 s pendant le suivi",1,"radar invalide 7.0 s, a max 1.10 (vitesse seule), d min 27.7 m, d fin 40.1 / d_des 42.3 m"
+P7,"P7 - Le conducteur freine : STANDBY",1,"STANDBY, conducteur aux commandes, v fin 15.00 m/s"
+P8,"P8 - Interrupteur OFF puis ON : ACC de nouveau ACTIVE",1,"OFF puis ACTIVE, v fin 15.56 m/s"
+P9,"P9 - La cible freine a -3 m/s2 jusqu'a l'arret",1,"arrêt : v fin 0.05 m/s, d fin 5.2 m (~5 m)"

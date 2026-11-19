@@ -132,3 +132,64 @@ Modèle de véhicule du banc : a = couple/(m·r) − frein, retard du 1er ordre 
 - le rapport `html/index.html` (Traceability Report, Code Interface Report).
 
 Génération de code seule, sans compilation.
+
+## Démo Webots
+
+Une seule exécution de 120 s, en temps réel, montre tous les comportements de l'ACC. Elle se joue dans Webots, avec la caméra qui suit l'ego et 3 lignes de texte à l'écran :
+1. la phase ;
+2. l'état de l'ACC et le mode (vitesse / suivi) ;
+3. la consigne, la vitesse ego, la distance, d_des et AccelRequest.
+
+```
+Webots (acc_bridge_simple)  ──ROS 2──▶  ACC_ROS.slx : RadarProc_SWC → AccCtrl_SWC → LongCmd_SWC
+  /vehicle/* , /driver/* , /radar/valid      (les 3 SWC inchangés, en Model Reference)
+                            ◀──ROS 2──  /acc/command (AccelRequest), /acc/status (AccState)
+```
+
+Lancement, dans MATLAB, dossier `simple/`, sans autre Webots ouvert :
+1. `build_ros_model`, une seule fois (crée `ACC_ROS.slx`) ;
+2. `run_webots_demo` (Webots s'ouvre ; environ 2 min 40 s en tout).
+
+Fichiers :
+
+| Fichier | Rôle |
+|---|---|
+| `scenarios/demo_full.json` | seule source de la chronologie : vitesse de la cible, conducteur, radar, phases, textes |
+| `webots/worlds/acc_simple_demo.wbt` | copie du monde (contrôleur `acc_bridge_simple`) |
+| `webots/controllers/acc_bridge_simple/` | copie du pont : publie conducteur et radar, conduit l'ego hors ACTIVE, affiche le texte |
+| `ACC_ROS.slx`, `build_ros_model.m` | les 3 SWC en boucle fermée ROS 2 (temps réel) |
+| `run_webots_demo.m`, `plot_webots_demo.m` | lancement, contrôles PASS/FAIL, figure `results/webots/demo_full.png` |
+
+Le conducteur simulé agit quand l'ACC n'est pas ACTIVE :
+- il garde sa vitesse (a = 0, pas de résistance à l'avancement dans le modèle Webots) ;
+- il freine à −3 m/s² tant que la pédale est appuyée.
+
+Le mode affiché (vitesse / suivi) est recalculé par le pont pour l'affichage seulement, avec la loi de commande d'AccCtrl_SWC.
+
+| Phase | Temps (s) | Ce qui se passe | Ce qu'il faut dire |
+|---|---|---|---|
+| P1 | 0-5 | ACC OFF, le conducteur roule à 15 m/s | AccState = OFF, AccelRequest = 0 ; la cible (20 m/s) est devant, mais l'ACC ne fait rien |
+| P2 | 5-14 | interrupteur ON, consigne 25 m/s | OFF → STANDBY → ACTIVE (vitesse > 8,3 m/s). Rampe douce : +2,0 m/s² au plus, jerk 2,5 m/s³. Mode vitesse |
+| P3 | 14-30 | l'ego rattrape la cible à 20 m/s | a_d devient plus petit que a_v : passage en suivi, la distance converge vers d_des = 5 + 1,8·v (41 m à 20 m/s) |
+| P4 | 30-42 | la cible ralentit à 15 m/s | l'ego suit ; d_des diminue avec la vitesse (32 m à 15 m/s) |
+| P5 | 42-54 | la cible accélère à 28 m/s | la cible dépasse la consigne : a_v redevient le minimum, retour en mode vitesse à 25 m/s |
+| P6 | 54-86 | la cible se stabilise à 22 m/s, suivi stable ; radar invalide de 71,5 à 78,5 s | RadarValid = 0 → TargetValid = 0 : régulation de vitesse seule (AccelRequest +1,1 m/s²), l'écart diminue sans collision ; radar revenu : freinage limité à −3,5 m/s², puis suivi |
+| P7 | 86-93 | la cible ralentit à 15 m/s ; le conducteur freine de 87 à 89 s | frein → STANDBY, AccelRequest = 0, le conducteur a la main ; relâcher le frein ne réactive pas l'ACC |
+| P8 | 93-101 | interrupteur OFF (93 s) puis ON (94 s) | le réarmement (variable `armed`) permet OFF → STANDBY → ACTIVE ; reprise du suivi à 15 m/s |
+| P9 | 101-120 | la cible freine à −3 m/s² jusqu'à l'arrêt (101 à 106 s) | l'ACC freine (−3,5 m/s² au plus) et s'arrête à environ 5 m derrière la cible (d_des = 5 m à l'arrêt) |
+
+**Résultats (19/11/2026, Webots R2025a, ROS 2 de MATLAB) : 10/10 PASS** (contrôle global + P1-P9).
+
+| Contrôle | Résultat |
+|---|---|
+| Global | distance minimale 5,2 m (à l'arrêt final) ; jerk max en ACTIVE 2,50 m/s³ (journal Simulink) ; commande ROS fraîche 100 % du temps en ACTIVE |
+| P1 / P2 | 15,00 m/s ; 24,65 m/s en fin de P2, mode vitesse |
+| P3 / P4 | d 42,2 m pour d_des 41,6 m ; d 32,3 m pour d_des 32,2 m ; mode suivi |
+| P5 | 24,90 m/s, mode vitesse |
+| P6 | perte radar 7,0 s, AccelRequest max 1,10 m/s², écart minimal 27,7 m, retour au suivi (d 40,1 m pour d_des 42,3 m) |
+| P7 / P8 | STANDBY avec le conducteur aux commandes ; de nouveau ACTIVE après la recommutation |
+| P9 | ego sous 0,1 m/s à 116,9 s (marge 3,1 s), arrêt à 5,2 m de la cible |
+
+Chronologie réglée au préalable par une simulation hors Webots, avec les mêmes lois que le pont et AccCtrl_SWC. Les valeurs de cette simulation : AccelRequest 1,10 m/s² en P6, ego sous 0,1 m/s à 116,88 s en P9.
+
+Limite connue (normale pour un ACC) : si la cible freine fort alors que l'ego la rattrape encore à grande vitesse, le freinage limité à −3,5 m/s² ne suffit pas. C'est le rôle de l'AEB. La phase P9 part donc d'un suivi stabilisé.

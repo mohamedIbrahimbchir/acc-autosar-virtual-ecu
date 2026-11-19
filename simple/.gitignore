@@ -2,3 +2,5 @@
 build/
 *.slxc
 *.autosave
+# Webots project file (written by Webots on every run)
+webots/worlds/.*.wbproj
