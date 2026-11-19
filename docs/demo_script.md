@@ -123,7 +123,7 @@ Not done yet in Stage 13:
 
 ## (e) Results (1 min)
 
-All MIL numbers below are with the ideal sensor and the dynamic vehicle model (`results/stage11b/ideal/`), unless noted otherwise.
+All MIL numbers below are with the ideal sensor and the dynamic vehicle model (`results/stage11b/ideal/`), unless noted otherwise. Stage 9 and Stage 10 were re-run on 2026-11-19 after the ESC arbitration fix (`results/stage11c_esc_fix/`); the Stage 11a and 11b rows are from before that fix.
 
 | Stage | Test | Key number |
 |---|---|---|
@@ -139,18 +139,8 @@ All MIL numbers below are with the ideal sensor and the dynamic vehicle model (`
 | 11b | Radar (ARS 408 class), 20 seeds | Stage 9 16/16, Stage 10 43/43 on every seed; Euro NCAP-shape cut-in C1: 0 km/h impact (limit 30) |
 | 11b | Radar findings | X3 frozen target data: 56.5–56.7 km/h impact; X4 distance +20 m: 8.4–32.6 km/h → SG-06, input to Stage 11c |
 
-**Known issue (found in Stage 11c, not fixed yet).** The ESC arbitration (`esc_arbitration.m`) takes `min(ACC, AEB)` while AEB idles at 0. As a result, positive ACC acceleration requests do not reach the vehicle in `acc_aeb_harness`. This is the case since Stage 10, and in the Stage 9 harness since Stage 11a.
-
-- **Not affected:**
-  - the braking results above (T7, R152, ACC-V-004, AEB);
-  - the Webots v1 demo.
-- **Affected:** results that depend on ACC accelerating, such as S3, S5 and resume after braking. In those runs the requested acceleration is correct but not applied.
-- **Status:**
-  - Stage 11c FTTI numbers are not valid yet (`results/stage11c/README.md`).
-  - The fix is one line (AEB overrides only while it brakes) and is followed by a full regression.
-
 Next stages:
-- 11c: FTTI and safety concept (`docs/safety_concept.md`, DRAFT);
+- 11c: FTTI runs to be repeated after the ESC arbitration fix, and the safety concept (`docs/safety_concept.md`, DRAFT);
 - 12: Euro NCAP scenario catalogue;
 - 13: MISRA, SIL;
 - 14: requirements-based verification and the traceability report.
