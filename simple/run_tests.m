@@ -17,7 +17,7 @@ if ~exist(out_dir, 'dir'), mkdir(out_dir); end
 
 mdl = 'ACC_MIL';
 load_system(fullfile(here, [mdl '.slx']));
-S = scenarios();
+S = test_scenarios();
 R = struct('id', {}, 'description', {}, 'pass', {}, 'details', {});
 for i = 1:numel(S)
   s = S(i);
@@ -35,20 +35,6 @@ writetable(struct2table(R), fullfile(out_dir, 'summary.csv'));
 fprintf('run_tests: %d / %d PASS\n', sum([R.pass]), numel(R));
 end
 
-% -------------------------------------------------------------------------------------
-function S = scenarios()
-% scn = [t, a_lead (m/s^2), radar valide, v_set (m/s), interrupteur ACC, frein]
-S = struct('id', {}, 'desc', {}, 'T', {}, 'v0', {}, 'vl0', {}, 'd0', {}, 'scn', {});
-S(end + 1) = struct('id', 'S1', 'desc', 'Croisiere libre 20 -> 30 m/s (pas de cible)', 'T', 40, ...
-  'v0', 20, 'vl0', 40, 'd0', 1000, 'scn', [0 0 0 30 0 0; 1 0 0 30 1 0]);
-S(end + 1) = struct('id', 'S2', 'desc', 'Suivi d''une cible plus lente a 20 m/s', 'T', 60, ...
-  'v0', 25, 'vl0', 20, 'd0', 80, 'scn', [0 0 1 30 0 0; 1 0 1 30 1 0]);
-S(end + 1) = struct('id', 'S3', 'desc', 'La cible freine a -3 m/s^2 jusqu''a l''arret', 'T', 40, ...
-  'v0', 20, 'vl0', 20, 'd0', 41, 'scn', [0 0 1 30 0 0; 1 0 1 30 1 0; 10 -3 1 30 1 0]);
-S(end + 1) = struct('id', 'S4', 'desc', 'Radar invalide 15-18 s puis frein 25-26 s -> STANDBY', 'T', 40, ...
-  'v0', 20, 'vl0', 20, 'd0', 41, 'scn', [0 0 1 30 0 0; 1 0 1 30 1 0; 15 0 0 30 1 0; ...
-  18 0 1 30 1 0; 25 0 1 30 1 1; 26 0 1 30 1 0]);
-end
 
 function Y = extract(logsout, T)
 Y.t = (0:0.02:T)';

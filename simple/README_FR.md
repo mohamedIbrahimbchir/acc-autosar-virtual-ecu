@@ -133,6 +133,20 @@ Modèle de véhicule du banc : a = couple/(m·r) − frein, retard du 1er ordre 
 
 Génération de code seule, sans compilation.
 
+## Test SIL (back-to-back)
+
+`run_sil` compare deux exécutions des scénarios S1-S4 dans le banc ACC_MIL :
+- **MIL** : les 3 Model Reference en mode Normal ;
+- **SIL** : code C AUTOSAR généré, compilé avec MinGW64 et exécuté.
+
+Le mode SIL est imposé seulement pour la simulation (`Simulink.SimulationInput`). ACC_MIL.slx et les 3 SWC ne sont pas modifiés.
+
+Les signaux comparés sont AccelRequest, AccState, EngineTorqueReq et BrakeDecelReq. Critère : écart absolu maximal ≤ 1e-6 sur chaque signal et chaque scénario.
+
+Résultat (19/11/2026) : **16/16 PASS**, écart maximal **0** partout (résultats identiques au bit près). Il y a 2001 échantillons par signal (3001 pour S2). Détail : `results/sil/sil_summary.csv`.
+
+Les scénarios S1-S4 sont définis dans `test_scenarios.m`, commun à `run_tests` et `run_sil`.
+
 ## Démo Webots
 
 Une seule exécution de 120 s, en temps réel, montre tous les comportements de l'ACC. Elle se joue dans Webots, avec la caméra qui suit l'ego et 3 lignes de texte à l'écran :
