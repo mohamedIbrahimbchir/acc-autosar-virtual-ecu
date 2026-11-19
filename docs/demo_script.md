@@ -54,7 +54,7 @@ stage9_run({'T7'}, 'demo')    % ACC v2 alone (acc_v2_harness): collision
 stage10_run({'T7'}, 'demo')   % ACC v2 + AEB (acc_aeb_harness): no collision
 ```
 
-- Each run takes well under a minute. The outputs go to `results/demo/`, so the committed results are not overwritten.
+- Both runs together take about 1 min (checked 2026-11-19). The outputs go to `results/demo/`, so the committed results are not overwritten.
 - The first command also runs the Stage 9 unit tests; the second runs the Stage 10 unit tests.
 - Open the plots:
 
@@ -66,7 +66,7 @@ What to point at:
 - **ACC alone:**
   - the takeover request comes at 5.22 s;
   - ACC brakes at its limit, about 3.5–4.3 m/s²;
-  - collision, as expected (the T7 PASS criterion is "collision expected without driver/AEB").
+  - impact on the stopped lead at 44 km/h (t = 9.44 s), as expected (the T7 PASS criterion is "collision expected without driver/AEB").
 - **ACC + AEB:**
   - FCW at 5.28 s;
   - AEB full braking from 5.66 s (FCW 0.38 s before braking);
@@ -89,6 +89,7 @@ run tests/demo_run.m
 - Webots closes and reopens between the two scenarios.
 - **Logs:** `results/demo_S7.csv` / `.png` and `results/demo_S1.csv` / `.png`.
 - The validated Stage 6 results are not overwritten.
+- Checked 2026-11-19: S7 min distance 11.19 m, S1 41.0 m (same as Stage 6), about 2.5 min wall time for both.
 - Optional, during the run in MATLAB: `ros2 topic list`, then `ros2 topic echo /acc/command`.
 
 ## (d) AUTOSAR code (2 min)
