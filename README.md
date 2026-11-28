@@ -18,8 +18,8 @@ The ACC keeps the speed chosen by the driver and, when a slower car is ahead, sl
 safe gap (5 m + 1.8 s × speed). It is a level-1 ADAS (longitudinal control only), designed against ISO 15622.
 
 <p align="center">
-  <img src="simple/results/ACC_Composition.png" alt="AUTOSAR composition: RadarProc, AccCtrl and LongCmd software components" width="100%">
-  <br><em>The AUTOSAR composition: three software components in a chain, 7 inputs, 3 outputs, 21 ports.</em>
+  <img src="docs/images/webots_3d.png" alt="Webots demo, phase P3: the ego car follows a slower lead car, with the ACC state and values displayed on screen" width="100%">
+  <br><em>Webots demo, phase P3: the ego car (foreground) follows a slower car at 20 m/s (background). On screen: set speed 25 m/s, ego 20.4 m/s, gap 42.5 m for a desired 41.7 m, request −0.10 m/s².</em>
 </p>
 
 ## Results at a glance
@@ -53,6 +53,11 @@ already sit on it, it is robust, it gives priority to important messages, and th
 1 % of its bandwidth.
 
 ## 2. The three AUTOSAR software components
+
+<p align="center">
+  <img src="simple/results/ACC_Composition.png" alt="AUTOSAR composition: RadarProc, AccCtrl and LongCmd software components" width="100%">
+  <br><em>The AUTOSAR composition: three software components in a chain, 7 inputs, 3 outputs, 21 ports.</em>
+</p>
 
 | Component | Role | Inputs (R-ports) | Outputs (P-ports) |
 |---|---|---|---|
@@ -181,6 +186,13 @@ Maximum absolute deviation (tolerance 1e-6): **16/16 PASS, the code is bit-ident
 Source: [`simple/results/sil/sil_summary.csv`](simple/results/sil/sil_summary.csv).
 
 ### 3.3 Webots demo (120 s, real time)
+
+<p align="center">
+  <img src="docs/images/webots_window.png" alt="Webots window during the demo: scene tree, 3D view with on-screen labels, and the bridge console log" width="100%">
+  <br><em>The Webots window during the demo: the scene (lead BMW X5, ego Tesla Model 3, supervisor <code>acc_bridge_simple</code>), the 3D view with the phase and ACC values, and the bridge log (state, speeds, gap, request every second).</em>
+</p>
+
+The overview figure below is drawn from the run logs at the end of the demo:
 
 <p align="center">
   <img src="simple/results/webots/demo_full.png" alt="Webots demo overview: speeds, gap, acceleration and state over 120 s with phases P1 to P9" width="100%">
