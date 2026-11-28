@@ -205,7 +205,7 @@ The overview figure below is drawn from the run logs at the end of the demo:
 | P3 | catches up a slower car (20 m/s) | following, gap 42.2 m for d_des 41.6 m |
 | P4 | lead slows to 15 m/s | following, gap 32.3 m for d_des 32.2 m |
 | P5 | lead speeds up to 28 m/s | back to speed control at 24.90 m/s |
-| P6 | lead at 22 m/s, then radar invalid for 7 s (72–79 s) | speed control only (+1.10 m/s²), min gap 27.7 m |
+| P6 | lead at 22 m/s, then radar invalid for 7 s (about 71.5–78.5 s) | speed control only (+1.10 m/s²), min gap 27.7 m |
 | P7 | driver brakes | STANDBY, zero request, driver in control |
 | P8 | switch OFF then ON | ACTIVE again |
 | P9 | lead brakes at −3 m/s² to a stop | stops 5.2 m behind, no collision |
