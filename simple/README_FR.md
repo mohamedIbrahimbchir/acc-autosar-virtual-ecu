@@ -164,6 +164,11 @@ Lancement, dans MATLAB, dossier `simple/`, sans autre Webots ouvert :
 1. `build_ros_model`, une seule fois (crée `ACC_ROS.slx`) ;
 2. `run_webots_demo` (Webots s'ouvre ; environ 2 min 40 s en tout).
 
+Chemin de Webots (`webots_exe_path.m`) :
+- si la variable d'environnement `WEBOTS_HOME` est définie (dossier d'installation, par ex. `C:\Program Files\Webots`), le script utilise `%WEBOTS_HOME%\msys64\mingw64\bin\webots.exe` ;
+- sinon, il prend ce même chemin sous `C:\Program Files\Webots` ;
+- si `webots.exe` est introuvable, le script s'arrête avec un message clair.
+
 Fichiers :
 
 | Fichier | Rôle |

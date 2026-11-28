@@ -183,7 +183,7 @@ Observations:
 ## 8. How to reproduce
 
 ```matlab
-cd C:\Users\Zynix\Documents\acc_project
+cd <project folder>                           % the folder of this repository
 cd simulink; build_acc_models; cd ..          % build the three models
 addpath('tests', 'simulink');
 run('tests/stage4_run.m')                      % Simulink only, 3 scenarios

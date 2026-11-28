@@ -8,8 +8,10 @@
 % scenario and reopens for the next one.
 %
 % Run in your normal MATLAB (no other Webots open):
-%   cd C:\Users\Zynix\Documents\acc_project
+%   cd <project folder>        % the folder of this repository, wherever it is cloned
 %   run tests/demo_run.m
+% The project root is derived from this script's location (mfilename), so no absolute
+% path is needed.
 
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(root, 'tests'), fullfile(root, 'simulink'));

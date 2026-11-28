@@ -13,7 +13,8 @@ addpath(here);
 b = fullfile(here, 'build');
 if ~exist(b, 'dir'), mkdir(b); end
 Simulink.fileGenControl('set', 'CacheFolder', b, 'CodeGenFolder', b, 'createDir', true);
-WEBOTS_EXE = 'C:\Program Files\Webots\msys64\mingw64\bin\webots.exe';
+[WEBOTS_EXE, wsrc] = webots_exe_path();   % WEBOTS_HOME si défini, sinon chemin par défaut
+fprintf('run_webots_demo: Webots = %s (%s)\n', WEBOTS_EXE, wsrc);
 STARTUP_MARGIN = 120;   % s, démarrage Webots + MATLAB du contrôleur
 EXIT_TIMEOUT = 60;      % s
 

@@ -4,7 +4,7 @@ Before the demo: one normal MATLAB R2023a session, no Webots window open.
 In MATLAB:
 
 ```matlab
-cd C:\Users\Zynix\Documents\acc_project
+cd <project folder>        % the folder of this repository
 addpath tests simulink
 ```
 
