@@ -1,6 +1,6 @@
 # ACC on an AUTOSAR virtual ECU (Webots + ROS 2 + MATLAB/Simulink)
 
-**Author:** Mohamed Ibrahim Bchir, ENET'Com.
+**Author:** Mohamed Ibrahim Bchir ([github.com/mohamedIbrahimbchir](https://github.com/mohamedIbrahimbchir)).
 
 Educational project (engineering school, ENET'Com): an **Adaptive Cruise Control (ACC)** developed
 model-based in Simulink, run as a virtual ECU against a **Webots** vehicle simulation over
